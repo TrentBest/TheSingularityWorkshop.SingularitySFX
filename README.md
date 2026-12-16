@@ -17,11 +17,12 @@ The first executable vertical slice now exists on `development`:
 
 - `SingularitySFX.Core` is a host-independent .NET 10 library.
 - `SineToneRenderer` renders bounded offline mono float32 sine signals from explicit sample rate, frequency, duration, amplitude, and initial phase.
+- `Pcm16WaveEncoder` converts the rendered signal to a mono PCM16 RIFF/WAVE artifact with canonical little-endian headers and a SHA-256 content digest.
 - Input limits reject unsupported sample rates, non-finite values, invalid amplitudes, frequencies at/above Nyquist, and durations outside the bounded render window.
-- The focused test project covers output metadata/frame count, repeatability for the same request, amplitude bounds, silence, and invalid parameter rejection.
+- The focused test project covers output metadata/frame count, repeatability for the same request, amplitude bounds, silence, invalid parameter rejection, PCM16/WAVE header fields, full-scale quantization, and stable artifact digests.
 - `.github/workflows/ci.yml` runs the .NET 10 test project on pushes and pull requests.
 
-This is a deliberately small executable oscillator primitive—not a DAW, recording engine, general synthesis graph, DSP suite, spatial renderer, venue simulator, or production device adapter. Repeatability is verified for identical requests in the same test environment; cross-runtime bit-identical floating-point output is not claimed. No audio file encoding, persistent asset store, live playback, or real-time scheduling is implemented.
+This is a deliberately small executable offline synthesis-and-encoding slice—not a DAW, recording engine, general synthesis graph, DSP suite, spatial renderer, venue simulator, or production device adapter. Repeatability is verified for identical requests in the same test environment; cross-runtime bit-identical floating-point output is not claimed. No audio file encoding, persistent asset store, live playback, or real-time scheduling is implemented.
 
 ## Domain boundaries across the Workshop
 
