@@ -1,5 +1,7 @@
 # SingularitySFX — the Workshop sound domain
 
+[![CI](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/workflows/ci.yml/badge.svg?branch=development)](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/workflows/ci.yml) [![Sith Policy](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/workflows/sith-policy.yml/badge.svg?branch=development)](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/workflows/sith-policy.yml)
+
 **Branch policy:** `development` is the active implementation lane; `master` remains the inherited baseline and is not modified by ongoing work.
 
 SingularitySFX is the Workshop's specialist sound domain. It makes sound a first-class, inspectable creative and simulation medium—not a collection of playback calls or opaque preset wrappers.
