@@ -2,45 +2,67 @@
 
 **Branch policy:** `development` is the active implementation lane; `master` remains the inherited baseline and is not modified by ongoing work.
 
-SingularitySFX is the Workshop's specialist sound domain. It should make sound a first-class, inspectable creative and simulation medium—not a collection of playback calls or opaque preset wrappers.
+SingularitySFX is the Workshop's specialist sound domain. It makes sound a first-class, inspectable creative and simulation medium—not a collection of playback calls or opaque preset wrappers.
 
 Its scope joins two complementary studios:
 
 - **Precision recording and synthesis:** explicit, deterministic parameter models for sources, envelopes, modulation, granular/micro-sound construction, signal shaping, and repeatable renders.
 - **Performance venues and volumetric acoustics:** reusable descriptions of physical spaces, measured acoustic responses, geometry/material behavior, reflections, absorption/diffusion, and source-to-listener propagation.
 
-The domain owns sound semantics, authoring models, synthesis/DSP, acoustic-space models, and sound-output artifacts. Hosts own device selection, real-time scheduling, application lifecycle, user authorization, and runtime integration. Other Workshop domains may request or consume sound capabilities through explicit contracts; they do not reimplement the audio engine.
+The domain owns sound-source/instrument models, synthesis and DSP, acoustic-space semantics where they are not physical simulation, recording/mix processing contracts, and finalized sound outputs. It does not own Experience composition, world geometry, physical propagation authority, host device lifecycle, creator project revisions, or publication/distribution.
 
-## Implementation truth
+## Current implementation
 
-The initial `development` branch is created from the existing `master` baseline. The inherited repository README was title-only; no executable source, project file, build, test, synthesis engine, venue model, or public authoring API was verified at this starting point.
+The first executable vertical slice now exists on `development`:
 
-Accordingly, this README describes the intended domain and a staged implementation plan. It does **not** claim that a DAW, synthesizer, DSP pipeline, spatial audio renderer, venue simulator, recording engine, or production device adapter already exists.
+- `SingularitySFX.Core` is a host-independent .NET 10 library.
+- `SineToneRenderer` renders bounded offline mono float32 sine signals from explicit sample rate, frequency, duration, amplitude, and initial phase.
+- Input limits reject unsupported sample rates, non-finite values, invalid amplitudes, frequencies at/above Nyquist, and durations outside the bounded render window.
+- The focused test project covers output metadata/frame count, repeatability for the same request, amplitude bounds, silence, and invalid parameter rejection.
+- `.github/workflows/ci.yml` runs the .NET 10 test project on pushes and pull requests.
 
-## Domain boundaries
+This is a deliberately small executable oscillator primitive—not a DAW, recording engine, general synthesis graph, DSP suite, spatial renderer, venue simulator, or production device adapter. Repeatability is verified for identical requests in the same test environment; cross-runtime bit-identical floating-point output is not claimed. No audio file encoding, persistent asset store, live playback, or real-time scheduling is implemented.
 
-| Area | SingularitySFX owns | Host / adjacent domain owns |
+## Domain boundaries across the Workshop
+
+| Area | Owner | Boundary |
 |---|---|---|
-| Sound source | Source identity, semantic role, source configuration, authoring state | Input-device permissions and capture lifecycle |
-| Synthesis | Deterministic generator models, parameter validation, signal-processing operations, render metadata | Real-time scheduling and device output |
-| Acoustic venue | Space profile, coordinate/reference frame, material/acoustic descriptors, measured response references | World geometry authority, scene navigation, physical simulation |
-| Spatial propagation | Acoustic query models and propagation results within the declared fidelity | Application physics, listener movement authority, final presentation |
-| Recording | Capture-session description, take metadata, source/output lineage | OS/device capture, storage credentials, host lifecycle |
-| Finalized sound | Stable artifact identity, format/duration/sample metadata, content integrity | Creator project/revision ownership and publication/distribution |
-| Experience integration | Typed sound cues, assets, and controllable sound behaviors | Experiences owns its composition and lifecycle; FSM_COS/Execution own runtime composition/execution |
+| Instrument/source models, synthesis, DSP, sound-effect generation | **SingularitySFX** | Turns explicit excitation and authored parameters into a source signal or finalized sound artifact. |
+| Score, phrase, ensemble, performance plan, Experience identity and visitor journey | **Experiences** | Authors what is performed and how sound capabilities are composed; does not claim an audio engine. See [Sound Experiences](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/blob/development/experiences/Sound/README.md) and [Mathematical Instruments](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/blob/development/experiences/Sound/MATHEMATICAL_INSTRUMENTS.md). |
+| Physical propagation, source/listener geometry, acoustic path calculations | **Physics** | Owns validated physical calculations. Its current acoustic world model describes a free-field observation baseline and other staged targets; it is not yet a waveform room-acoustics engine. See [Physics Acoustic World Model](https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/ACOUSTIC_WORLD_MODEL.md). |
+| Experience composition and MicroBundle identity/lifecycle | **Experiences / MicroBundleDomain / FSM_COS** | Compose and resolve versioned capabilities; do not duplicate synthesis or acoustic solvers. |
+| Device capture/output, scheduling, permissions, application lifecycle | **Host adapters** | Bind specialist output to actual devices under explicit host authority. |
+| Creator projects, immutable revisions, finalization handoff, publication and distribution | **CreatorNetwork** | Owns creator workflow and provenance of finalized artifacts; consumes audio output without reimplementing the engine. |
+| Story canon, narrative destinations, scene/beat/route identities | **StoryBuilder** | Owns canonical visitor journey; does not own audio implementation. |
 
-A sound-generation result is not automatically a publication. A venue profile is not a game-world scene. An acoustic measurement reference is not a license to redistribute the underlying dataset. A requested sound cue is not authorization to play it.
+The signal chain stays explicit:
 
-## First implementation sequence
+```text
+performance intent / event
+        ↓
+excitation + instrument model       (SingularitySFX)
+        ↓
+emitted source signal               (SingularitySFX)
+        ↓
+physical propagation / reception    (Physics, where implemented)
+        ↓
+mix / monitoring / device output    (host and specialist output adapters)
+        ↓
+finalized audio artifact             (handed to CreatorNetwork)
+```
 
-1. **Executable core vocabulary:** define validated, immutable models for sound sources, synthesis parameters, envelopes, channel/sample format, and render requests/results. Keep the core independent of audio devices and application hosts.
-2. **Deterministic offline generator:** implement one bounded, reproducible synthesis operation with explicit sample rate, channel count, frame count, parameter limits, and stable output metadata. Add tests for parameter validation, repeatability, boundary conditions, and signal invariants.
-3. **Artifact boundary:** produce a finalized audio artifact with a content digest and explicit format/sample metadata. Keep persistence and creator revision ownership with their owning host/repository.
-4. **Studio controls:** expose the core's real parameters as inspectable controls; avoid a mock DAW surface that does not execute the engine.
-5. **Venue profiles:** add data-driven acoustic-space descriptors and measurement references before implementing propagation. Start with a small, licensed and reproducible measurement corpus.
-6. **Spatial acoustics:** add a separately testable query/propagation model with declared fidelity and numerical limits; do not conflate it with the synthesis core.
-7. **Host adapters:** integrate output/capture devices only behind a host-owned lifecycle and explicit permission boundary.
-8. **CreatorNetwork bridge:** let CreatorNetwork reference and revise finalized audio artifacts through its project contract; SingularitySFX remains the authoring specialist.
+A note event is not a waveform. An instrument model is not a room. A room-pressure or propagation result is not a speaker output. A sound Experience manifest is not an executable sound provider. Keep these stages separately testable and replaceable.
+
+## Next implementation sequence
+
+1. Extend the oscillator into a small composable offline signal graph only when the signal contract and parameter semantics are explicit.
+2. Add envelope and gain stages with unit-aware parameter validation and deterministic offline tests.
+3. Add canonical signal metadata and an encoded artifact boundary (sample format, channel layout, sample rate, frame count, digest); keep creator revision ownership in CreatorNetwork.
+4. Add recording/capture contracts separately from device-specific host adapters.
+5. Add data-driven venue profiles and measurement references; verify source, license, attribution, and redistribution rights before including external datasets.
+6. Integrate with Physics through explicit source/receiver/propagation contracts; do not reimplement physical calculations.
+7. Expose parameters in a real studio UI only after the controls invoke the tested core.
+8. Integrate a finalized output with CreatorNetwork through a trusted host and immutable project revision.
 
 ## Verification and evidence rules
 
@@ -50,13 +72,12 @@ A sound-generation result is not automatically a publication. A venue profile is
 - A waveform screenshot is not proof of deterministic output.
 - Every claimed operation needs tests and a reproducible example that records exact parameters, tool/version identity, output format, and digest.
 - External impulse-response datasets and venue scans require source, license, attribution, and redistribution review before inclusion.
-- Keep CPU/offline deterministic behavior as the first acceptance target; real-time GPU/device acceleration is a later adapter concern, not a core dependency.
+- Keep CPU/offline behavior as the first acceptance target; real-time GPU/device acceleration is a later adapter concern, not a core dependency.
 
 ## Related domain work
 
 - [Real-world venues and reference spaces](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/issues/3) — open research and modeling scope.
-- [CreatorNetwork](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork) — project/revision, publication, distribution, and creator economics; consumes finalized specialist artifacts.
-- [Experiences](https://github.com/TrentBest/TheSingularityWorkshop.Experiences) — Experience definitions and composition.
-- [StoryBuilder](https://github.com/TrentBest/StoryBuilder) — canonical narrative and visitor journey; not an audio-engine owner.
-
-The first deliverable should be a small, testable sound-generation capability that can genuinely execute—not a visual studio mockup.
+- [CreatorNetwork](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork) — project/revision, publication, distribution, and creator economics.
+- [Experiences](https://github.com/TrentBest/TheSingularityWorkshop.Experiences) — authored sound compositions and Experience definitions.
+- [Physics](https://github.com/TrentBest/TheSingularityWorkshop.Physics) — physical propagation models and evidence.
+- [StoryBuilder](https://github.com/TrentBest/StoryBuilder) — canonical narrative and visitor journey.
