@@ -82,3 +82,5 @@ A note event is not a waveform. An instrument model is not a room. A room-pressu
 - [Experiences](https://github.com/TrentBest/TheSingularityWorkshop.Experiences) — authored sound compositions and Experience definitions.
 - [Physics](https://github.com/TrentBest/TheSingularityWorkshop.Physics) — physical propagation models and evidence.
 - [StoryBuilder](https://github.com/TrentBest/StoryBuilder) — canonical narrative and visitor journey.
+
+**CI environment note — 2026-12-16:** this repository's Git object format is SHA-256. The first GitHub Actions run failed during checkout because the runner initialized a SHA-1 worktree and could not fetch the 64-character commit ref; the test step never ran. The workflow now sets `init.defaultObjectFormat=sha256` before checkout and explicitly verifies `git rev-parse --show-object-format`. The rerun for that correction has not yet appeared in the workflow-run lookup, so the build/test result remains pending and no green CI claim is made.
