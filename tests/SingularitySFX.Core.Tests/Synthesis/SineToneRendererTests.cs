@@ -1,3 +1,4 @@
+using Xunit;
 using SingularitySFX.Core.Synthesis;
 
 namespace SingularitySFX.Core.Tests.Synthesis;
