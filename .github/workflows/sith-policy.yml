@@ -1,0 +1,43 @@
+name: Sith Policy
+
+on:
+  push:
+    branches:
+      - "**"
+  delete:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sith-policy-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    name: Require exactly master and development
+    runs-on: ubuntu-latest
+    steps:
+      - name: Evaluate every repository branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          branch_file="$(mktemp)"
+          trap 'rm -f "$branch_file"' EXIT
+          gh api --paginate "repos/$GH_REPO/branches?per_page=100" --jq '.[].name' | sort -u > "$branch_file"
+          mapfile -t branches < "$branch_file"
+          if [[ "${#branches[@]}" -ne 2 ||
+                "${branches[0]}" != "development" ||
+                "${branches[1]}" != "master" ]]; then
+            echo "::error::Sith Policy requires exactly development and master."
+            printf 'Observed branches:\n'
+            printf ' - %s\n' "${branches[@]}"
+            exit 1
+          fi
+          echo "Sith Policy passed: exactly development and master."
