@@ -1,3 +1,4 @@
+using Xunit;
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using SingularitySFX.Core.Encoding;
