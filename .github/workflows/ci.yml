@@ -1,0 +1,36 @@
+name: SingularitySFX CI
+
+on:
+  push:
+    branches: [development, master]
+  pull_request:
+    branches: [development, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: singularity-sfx-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test (.NET 10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test core
+        run: dotnet test tests/SingularitySFX.Core.Tests/SingularitySFX.Core.Tests.csproj --configuration Release --logger "trx;LogFileName=singularity-sfx-tests.trx"
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: singularity-sfx-test-results
+          path: "**/TestResults/*.trx"
+          if-no-files-found: warn
