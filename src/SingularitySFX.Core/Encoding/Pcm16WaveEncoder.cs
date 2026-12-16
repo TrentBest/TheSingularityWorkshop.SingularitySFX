@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
-using System.Text;
 
 namespace SingularitySFX.Core.Encoding;
 
@@ -91,6 +90,6 @@ public sealed class Pcm16WaveEncoder
 
     private static void WriteAscii(byte[] destination, int offset, string value)
     {
-        Encoding.ASCII.GetBytes(value, destination.AsSpan(offset, value.Length));
+        System.Text.Encoding.ASCII.GetBytes(value, destination.AsSpan(offset, value.Length));
     }
 }
