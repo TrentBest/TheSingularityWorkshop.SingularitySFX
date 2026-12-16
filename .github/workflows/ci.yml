@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Verify repository object format
+        run: test "$(git rev-parse --show-object-format)" = "sha256"
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
