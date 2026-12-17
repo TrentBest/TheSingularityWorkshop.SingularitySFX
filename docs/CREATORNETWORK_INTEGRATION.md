@@ -43,10 +43,10 @@ This proof is deliberately local and bounded:
 
 ## Next domain increments
 
-The `development` branch now also contains a separately tested `TremoloProcessor` for deterministic sinusoidal amplitude modulation. It is intentionally **not** included in CreatorNetwork's immutable `2e674684` source pin; CreatorNetwork must not claim to consume it until a later explicit pin update and exact-head integration verification.
+The `development` branch now also contains a separately tested `TremoloProcessor` for deterministic sinusoidal amplitude modulation and a new `LowPassFilterProcessor` implementing a second-order low-pass biquad. The low-pass processor uses cutoff in hertz and dimensionless Q (default Butterworth Q = 1/√2), validates cutoff below Nyquist and Q in (0, 20], preserves frame count/sample rate, and rejects non-finite output. These newer development capabilities are intentionally **not** included in CreatorNetwork's immutable `2e674684` source pin; CreatorNetwork must not claim to consume them until a later explicit pin update and exact-head integration verification. Low-pass exact-head CI is pending for the current development revision.
 
 1. Keep expanding the offline signal-processing vocabulary through small, composable, unit-tested operations with explicit parameter units and bounded inputs.
-2. Add filter stages with deterministic signal-level acceptance tests and documented ordering/semantics; establish processor composition before advertising a general DSP graph.
+2. Extend filter coverage (high-pass, band-pass, and explicit response/phase behavior) and establish processor composition before advertising a general DSP graph. The first low-pass biquad now exists on development; its exact-head validation is pending.
 3. Define channel-layout and sample-format metadata before adding multichannel or alternate encoders.
 4. Keep recording/device I/O and scheduling behind host-owned adapters.
 5. Build venue profiles from attributable, licensed measurement data; do not describe a profile as validated room simulation until source/receiver propagation and measured-response comparisons exist.
