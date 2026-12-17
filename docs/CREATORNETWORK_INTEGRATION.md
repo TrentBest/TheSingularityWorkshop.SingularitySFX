@@ -1,8 +1,8 @@
 # CreatorNetwork integration evidence
 
 **Status date:** 2026-12-16 (latest verified run: 2026-12-17 UTC)  
-**SingularitySFX source revision consumed by CreatorNetwork:** [`2e674684e48077dd13b3d0d6b6371cebe42811e45b434e41b6ed6c50f33d1cb3`](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/commit/2e674684e48077dd13b3d0d6b6371cebe42811e45b434e41b6ed6c50f33d1cb3)  
-**CreatorNetwork integration source checkpoint:** [`587e56230d1469a606b0a83db80065c371e08b87`](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/commit/587e56230d1469a606b0a83db80065c371e08b87)
+**SingularitySFX source revision consumed by CreatorNetwork:** [`758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df`](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/commit/2e674684e48077dd13b3d0d6b6371cebe42811e45b434e41b6ed6c50f33d1cb3)  
+**CreatorNetwork integration source checkpoint:** [`1585fe1fb27e8d5526d2f5a19df0550163f1bcd1`](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/commit/587e56230d1469a606b0a83db80065c371e08b87)
 
 ## Verified vertical slice
 
@@ -12,6 +12,11 @@ CreatorNetwork's integration test invokes the actual SingularitySFX implementati
 SineToneRenderer
   → LinearAdsrEnvelopeProcessor
   → LinearGainProcessor
+  → TremoloProcessor
+  → LowPassFilterProcessor
+  → HighPassFilterProcessor
+  → BandPassFilterProcessor
+  → NotchFilterProcessor
   → Pcm16WaveEncoder
   → finalized mono PCM16 RIFF/WAVE artifact
   → Creator Node media upload
@@ -24,9 +29,9 @@ The integration test is [SfxToCreatorProjectRevisionTests.cs](https://github.com
 
 ## Verification
 
-- [SingularitySFX CI #49970587142](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49970587142) — passed against the pinned source revision.
-- [SingularitySFX Sith Policy #49970587152](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49970587152) — passed.
-- [CreatorNetwork CI #49971409728](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/actions/runs/49971409728) — passed at the integration checkpoint, including the pinned SFX tests and the real integration test.
+- [SingularitySFX CI #49978654327](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978654327) — passed on the exact pinned source revision, including the notch-filter response/validation tests.
+- [SingularitySFX Sith Policy #49978654303](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978654303) — passed on the exact pinned source revision.
+- [CreatorNetwork CI #49978708722](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/actions/runs/49978708722) — passed on CreatorNetwork checkpoint `1585fe1`, including the pinned SingularitySFX core tests and the expanded real integration test. The workflow verified the exact SFX source pin before building and testing.
 - [CreatorNetwork Pages artifact #49971410316](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/actions/runs/49971410316) — artifact validation/upload passed; the separate deployment job was skipped by its manual gate.
 
 These are checkpoint-specific results. They do not validate later commits automatically.
@@ -43,13 +48,13 @@ This proof is deliberately local and bounded:
 
 ## Next domain increments
 
-The `development` branch contains separately tested `TremoloProcessor`, `LowPassFilterProcessor`, `HighPassFilterProcessor`, and `BandPassFilterProcessor` implementations. The low-pass and high-pass processors use second-order biquads with cutoff in hertz and dimensionless Q (default Butterworth Q = 1/√2), validate cutoff below Nyquist and Q in (0, 20], preserve frame count/sample rate, reject non-finite output, and do not mutate input. Low-pass exact-head CI and Sith policy both passed on development head `f99dd8495697d5ee87a96c2fdb3ed714263169521773e92c7aef126d80dbac66` ([CI #49973684901](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49973684901), [Sith #49973684904](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49973684904)). The high-pass implementation subsequently passed exact-head CI and Sith policy on development head `6eabe0ca8c30f680e84fff1d47877b6ca39186d64db5649818d181cf9e69c4e1` ([CI #49973951918](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49973951918), [Sith #49973951895](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49973951895)). The band-pass implementation subsequently passed exact-head CI and Sith policy on development head `7ad00c2911736ac6c92b84fdf7ea18b74abbdfb320cdcaea76a1aadc7f649a4d` ([CI #49978219595](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978219595), [Sith #49978219623](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978219623)). The later notch-filter increment is now on the active development branch and its exact-head checks are running; it is not yet included in CreatorNetwork's immutable `2e674684` source pin. CreatorNetwork must not claim to consume any of these newer processors until a later explicit pin update and exact-head integration verification.
+The pinned source revision `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` includes the separately tested `TremoloProcessor`, `LowPassFilterProcessor`, `HighPassFilterProcessor`, `BandPassFilterProcessor`, and `NotchFilterProcessor`. Low-pass and high-pass use second-order biquads with cutoff in hertz and dimensionless Q (default Butterworth Q = 1/√2); all filters validate their bounded frequency/Q contracts, preserve sample rate and frame count, reject non-finite output, and do not mutate input. The notch processor's exact-head CI and Sith checks passed in runs [#49978654327](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978654327) and [#49978654303](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978654303). CreatorNetwork now pins this exact source revision and its end-to-end test invokes all of these processors before PCM16 encoding; exact integration validation passed in [CreatorNetwork CI #49978708722](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/actions/runs/49978708722).
 
 1. Keep expanding the offline signal-processing vocabulary through small, composable, unit-tested operations with explicit parameter units and bounded inputs.
-2. Extend filter coverage with explicit response/phase behavior and establish processor composition before advertising a general DSP graph. Low-pass, high-pass, and constant-0-dB-peak-gain band-pass biquads now exist on development; band-pass exact-head validation is pending.
+2. Establish explicit processor ordering and a composable offline processing graph before advertising general DSP graph capabilities; the current processors are individually composable but no general graph API is implemented.
 3. Define channel-layout and sample-format metadata before adding multichannel or alternate encoders.
 4. Keep recording/device I/O and scheduling behind host-owned adapters.
 5. Build venue profiles from attributable, licensed measurement data; do not describe a profile as validated room simulation until source/receiver propagation and measured-response comparisons exist.
 6. Extend the CreatorNetwork handoff only through a separately reviewed trusted-host authentication/authorization contract. Do not move creator revision or publication ownership into SingularitySFX.
 
-StoryBuilder owns the canonical Creator Exchange destination and visitor journey. The current coordination request asks StoryBuilder to assign or explicitly defer the destination, route/place, scene/beat identities, map placement, and return passage in its destination register and Repository Experience Roster. Consume StoryBuilder's canonical IDs; do not mint parallel narrative canon. See [StoryBuilder issue #21](https://github.com/TrentBest/StoryBuilder/issues/21).
+StoryBuilder owns the canonical Creator Exchange destination and visitor journey. The current coordination request asks StoryBuilder to assign or explicitly defer the destination, route/place, scene/beat identities, map placement, and return passage in its destination register and Repository Experience Roster. Consume StoryBuilder's canonical IDs; do not mint parallel narrative canon. See [StoryBuilder issue #21](https://github.com/TrentBest/StoryBuilder/issues/21) and the [SingularitySFX Repository Experience Brief](STORYBUILDER_EXPERIENCE_BRIEF.md).
