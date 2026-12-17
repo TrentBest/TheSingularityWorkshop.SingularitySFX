@@ -91,7 +91,7 @@ public sealed class SignalProcessorPipeline
                         "A pipeline stage changed sample rate, channel count, or frame count.");
                 }
             }
-            catch (Exception exception) when (exception is not SignalProcessorStageException)
+            catch (Exception exception)
             {
                 throw new SignalProcessorStageException(stage.Id, exception);
             }
