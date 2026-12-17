@@ -23,6 +23,7 @@ The first executable vertical slice now exists on `development`:
 - `Pcm16WaveEncoder` converts the rendered signal to a mono PCM16 RIFF/WAVE artifact with canonical little-endian headers and a SHA-256 content digest.
 - Input limits reject unsupported sample rates, non-finite values, invalid amplitudes, frequencies at/above Nyquist, and durations outside the bounded render window. Envelope stages reject invalid gains/durations and stage combinations that exceed the signal length.
 - Focused tests cover output metadata/frame count, repeatability for the same request, amplitude bounds, silence, invalid parameter rejection, envelope stage behavior and input immutability, PCM16/WAVE header fields, full-scale quantization, and stable artifact digests.
+- CreatorNetwork's source-pinned integration test now exercises the real renderer → ADSR envelope → PCM16 encoder → local media upload → immutable project revision → independent digest read-back path. Its host access policy is a test fixture, not production authentication or authorization; exact-head consumer CI is pending.
 - `.github/workflows/ci.yml` runs the .NET 10 test project on pushes and pull requests.
 
 This remains a deliberately bounded offline synthesis-and-encoding slice—not a DAW, recording engine, general synthesis graph, full DSP suite, spatial renderer, venue simulator, or production device adapter. Repeatability is verified for identical requests in the same test environment; cross-runtime bit-identical floating-point output is not claimed. No audio file capture, persistent asset store, live playback, or real-time scheduling is implemented.
@@ -68,7 +69,7 @@ A note event is not a waveform. An instrument model is not a room. A room-pressu
 5. Add data-driven venue profiles and measurement references; verify source, license, attribution, and redistribution rights before including external datasets.
 6. Integrate with Physics through explicit source/receiver/propagation contracts; do not reimplement physical calculations.
 7. Expose parameters in a real studio UI only after the controls invoke the tested core.
-8. Integrate a finalized output with CreatorNetwork through a trusted host and immutable project revision.
+8. Extend the existing CreatorNetwork integration proof from its test-only host policy to a separately reviewed trusted-host authentication/authorization contract; keep publication and creator revision ownership in CreatorNetwork.
 
 ## Verification and evidence rules
 
