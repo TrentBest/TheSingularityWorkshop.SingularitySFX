@@ -4,12 +4,29 @@ namespace SingularitySFX.Core.Synthesis;
 public sealed record HarmonicPartial(int HarmonicNumber, double Amplitude, double PhaseRadians = 0.0);
 
 /// <summary>Bounded additive mono synthesis request. Partial amplitudes sum to at most one.</summary>
-public sealed record HarmonicToneRequest(
-    int SampleRateHz,
-    double FundamentalFrequencyHz,
-    double DurationSeconds,
-    IReadOnlyList<HarmonicPartial> Partials,
-    double Amplitude = 0.5);
+public sealed class HarmonicToneRequest
+{
+    public HarmonicToneRequest(
+        int SampleRateHz,
+        double FundamentalFrequencyHz,
+        double DurationSeconds,
+        IReadOnlyList<HarmonicPartial> Partials,
+        double Amplitude = 0.5)
+    {
+        ArgumentNullException.ThrowIfNull(Partials);
+        this.SampleRateHz = SampleRateHz;
+        this.FundamentalFrequencyHz = FundamentalFrequencyHz;
+        this.DurationSeconds = DurationSeconds;
+        this.Partials = Array.AsReadOnly(Partials.ToArray());
+        this.Amplitude = Amplitude;
+    }
+
+    public int SampleRateHz { get; }
+    public double FundamentalFrequencyHz { get; }
+    public double DurationSeconds { get; }
+    public IReadOnlyList<HarmonicPartial> Partials { get; }
+    public double Amplitude { get; }
+}
 
 /// <summary>
 /// Deterministic offline additive harmonic renderer. It performs no normalization,
