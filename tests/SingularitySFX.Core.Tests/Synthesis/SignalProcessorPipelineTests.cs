@@ -75,6 +75,28 @@ public sealed class SignalProcessorPipelineTests
     }
 
     [Fact]
+    public void Apply_ReportsOuterStageWhenNestedPipelineFails()
+    {
+        var inner = new SignalProcessorPipeline(
+        [
+            new SignalProcessorStage("inner-filter", _ =>
+                throw new ArgumentOutOfRangeException("cutoff"))
+        ]);
+        var outer = new SignalProcessorPipeline(
+        [
+            new SignalProcessorStage("instrument-chain", inner.Apply)
+        ]);
+        var signal = _renderer.Render(new SineToneRequest(48_000, 440, 0.01));
+
+        var exception = Assert.Throws<SignalProcessorStageException>(() => outer.Apply(signal));
+
+        Assert.Equal("instrument-chain", exception.StageId);
+        var nested = Assert.IsType<SignalProcessorStageException>(exception.InnerException);
+        Assert.Equal("inner-filter", nested.StageId);
+        Assert.IsType<ArgumentOutOfRangeException>(nested.InnerException);
+    }
+
+    [Fact]
     public void Apply_RejectsStagesThatChangeSignalDimensions()
     {
         var signal = _renderer.Render(new SineToneRequest(48_000, 440, 0.01));
