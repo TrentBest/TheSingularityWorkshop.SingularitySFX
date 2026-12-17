@@ -21,6 +21,7 @@ The first executable vertical slice now exists on `development`:
 - `SineToneRenderer` renders bounded offline mono float32 sine signals from explicit sample rate, frequency, duration, amplitude, and initial phase.
 - `LinearAdsrEnvelopeProcessor` applies an explicit linear attack/decay/sustain/release gain curve to an existing offline signal without mutating the input or changing its frame count.
 - `LinearGainProcessor` applies a finite, non-negative linear amplitude ratio, preserves signal metadata and frame count, does not mutate its input, and leaves clipping/quantization to the selected output encoder.
+- `TremoloProcessor` applies deterministic sinusoidal amplitude modulation with explicit rate, depth, and phase; its unipolar gain range attenuates without amplifying, preserves metadata/frame count, and does not mutate its input.
 - `Pcm16WaveEncoder` converts the rendered signal to a mono PCM16 RIFF/WAVE artifact with canonical little-endian headers and a SHA-256 content digest.
 - Input limits reject unsupported sample rates, non-finite values, invalid amplitudes, frequencies at/above Nyquist, and durations outside the bounded render window. Envelope and gain stages reject invalid parameters and non-finite float32 output.
 - Focused tests cover render metadata and repeatability, amplitude bounds, silence, invalid parameter rejection, envelope stage behavior and input immutability, linear gain/attenuation/amplification, PCM16/WAVE header fields, full-scale quantization, and stable artifact digests.
@@ -65,8 +66,8 @@ A note event is not a waveform. An instrument model is not a room. A room-pressu
 
 ## Next implementation sequence
 
-1. Extend the oscillator, envelope, and gain stages into a small composable offline signal graph only when signal and parameter semantics are explicit.
-2. Add independently testable modulation and filter stages with unit-aware parameter validation and deterministic offline tests.
+1. Extend the oscillator, envelope, gain, and tremolo stages into a small composable offline signal graph only when signal and parameter semantics are explicit.
+2. Add independently testable filter stages with unit-aware parameter validation and deterministic offline tests; define processor ordering before exposing graph composition.
 3. Add canonical signal metadata and additional encoded artifact boundaries (sample format, channel layout, sample rate, frame count, digest); keep creator revision ownership in CreatorNetwork.
 4. Add recording/capture contracts separately from device-specific host adapters.
 5. Add data-driven venue profiles and measurement references; verify source, license, attribution, and redistribution rights before including external datasets.
