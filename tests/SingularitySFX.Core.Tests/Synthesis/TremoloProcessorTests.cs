@@ -34,7 +34,7 @@ public sealed class TremoloProcessorTests
         Assert.Equal(0.0f, output.Samples.Span[0], precision: 5);
         Assert.Equal(0.353553f, output.Samples.Span[2], precision: 4);
         Assert.Equal(0.0f, output.Samples.Span[4], precision: 5);
-        Assert.Equal(-0.603553f, output.Samples.Span[6], precision: 4);
+        Assert.Equal(-0.353553f, output.Samples.Span[6], precision: 4);
 
         for (var frame = 0; frame < output.FrameCount; frame++)
         {
