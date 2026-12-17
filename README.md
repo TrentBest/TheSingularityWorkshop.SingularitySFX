@@ -25,6 +25,7 @@ The first executable vertical slice now exists on `development`:
 - `LowPassFilterProcessor` applies a second-order low-pass biquad with cutoff in hertz and dimensionless Q (default Butterworth Q = 1/√2); it validates cutoff below Nyquist and Q in (0, 20], preserves signal dimensions, rejects non-finite output, and leaves float output unclipped.
 - `HighPassFilterProcessor` applies the complementary second-order high-pass biquad with the same cutoff/Q contract; tests verify low-frequency rejection, high-frequency passband, determinism, and input immutability.
 - `BandPassFilterProcessor` applies a second-order band-pass biquad using the constant-0-dB-peak-gain form; its center frequency must be below Nyquist and Q is in (0, 20]. Tests verify center-frequency unity response, off-center attenuation, determinism, metadata preservation, and input immutability.
+- `NotchFilterProcessor` applies a second-order notch biquad with an explicit center frequency and dimensionless Q; it preserves sample rate/frame count, rejects invalid parameters and non-finite output, and does not mutate input. Focused tests cover center rejection, passband preservation, determinism, and validation.
 - `Pcm16WaveEncoder` converts the rendered signal to a mono PCM16 RIFF/WAVE artifact with canonical little-endian headers and a SHA-256 content digest.
 - Input limits reject unsupported sample rates, non-finite values, invalid amplitudes, frequencies at/above Nyquist, and durations outside the bounded render window. Envelope and gain stages reject invalid parameters and non-finite float32 output.
 - Focused tests cover render metadata and repeatability, amplitude bounds, silence, invalid parameter rejection, envelope stage behavior and input immutability, linear gain/attenuation/amplification, low-pass, high-pass, and band-pass frequency response, deterministic output, PCM16/WAVE header fields, full-scale quantization, and stable artifact digests.
@@ -70,7 +71,7 @@ A note event is not a waveform. An instrument model is not a room. A room-pressu
 ## Next implementation sequence
 
 1. Extend the oscillator, envelope, gain, and tremolo stages into a small composable offline signal graph only when signal and parameter semantics are explicit.
-2. Extend filter coverage with explicit response/phase behavior and define processor ordering before exposing graph composition. Low-pass, high-pass, and constant-peak-gain band-pass biquads now exist; this is not yet a complete filter suite.
+2. Continue filter coverage with explicit response/phase behavior, including notch rejection, and define processor ordering before exposing graph composition. The current low-pass, high-pass, band-pass, and notch biquads are a tested starter set, not a complete filter suite.
 3. Add canonical signal metadata and additional encoded artifact boundaries (sample format, channel layout, sample rate, frame count, digest); keep creator revision ownership in CreatorNetwork.
 4. Add recording/capture contracts separately from device-specific host adapters.
 5. Add data-driven venue profiles and measurement references; verify source, license, attribution, and redistribution rights before including external datasets.
