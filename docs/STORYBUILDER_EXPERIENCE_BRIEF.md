@@ -46,7 +46,8 @@ Do not add a third-party 3D framework or claim a live studio UI. The future spat
 
 | Claim shown to visitor | Classification | Implementation location | Test / source evidence | Last verified SHA |
 |---|---|---|---|---|
-| Bounded offline mono float32 sine rendering | Live | `src/SingularitySFX.Core/Synthesis/SineToneRenderer.cs` | `SineToneRendererTests` | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
+| Bounded offline mono float32 sine rendering | Live | `src/SingularitySFX.Core/Synthesis/SineToneRenderer.cs` | `SineToneRendererTests` | `e59f902370ee9a0c63d4ce9821bf641c671285f883f7f2814515c39a5ebc1947` |
+| Additive harmonic source rendering with validated partials | Live, newly added; exact-head validation pending | `src/SingularitySFX.Core/Synthesis/HarmonicToneRenderer.cs` | `HarmonicToneRendererTests` | Pending current-head CI |
 | Linear ADSR, gain, and tremolo processing | Live | `src/SingularitySFX.Core/Synthesis` | Focused processor tests | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
 | Low-pass, high-pass, band-pass, and notch biquad filtering | Live | `src/SingularitySFX.Core/Synthesis` | Focused frequency-response, determinism, immutability, and validation tests | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
 | Mono PCM16 RIFF/WAVE encoding and SHA-256 content digest | Live | `src/SingularitySFX.Core/Encoding/Pcm16WaveEncoder.cs` | Encoder tests cover headers, quantization, and stable digest | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
@@ -67,7 +68,7 @@ Do not add a third-party 3D framework or claim a live studio UI. The future spat
 - **Build status source:** [SingularitySFX CI](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/workflows/ci.yml)
 - **Test status source:** [SingularitySFX CI](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/workflows/ci.yml)
 - **Pages artifact / workflow evidence:** None yet; this repository currently has no Pages workflow or site.
-- **Known limitations:** Offline mono float32 only; one sine source; bounded envelope/gain/tremolo and four biquad filter types; mono PCM16 output. No general synthesis graph, sample recording, real-time scheduling, playback device adapter, multichannel format, validated venue/room acoustic model, or production authorization.
+- **Known limitations:** Offline mono float32 only; sine and additive harmonic sources; bounded envelope/gain/tremolo and four biquad filter types; mono PCM16 output. No general synthesis graph, sample recording, real-time scheduling, playback device adapter, multichannel format, validated venue/room acoustic model, or production authorization.
 - **Next meaningful action for the visitor:** Inspect a reproducible offline signal chain and compare source parameters, processor behavior, and final artifact digest.
 - **Related repository handoffs and why they matter:** CreatorNetwork owns project revisions and publication; Physics owns physical propagation; Experiences owns performance intent; StoryBuilder owns shared narrative continuity and destination placement.
 
@@ -85,10 +86,15 @@ Do not add a third-party 3D framework or claim a live studio UI. The future spat
 
 **Reviewed by repository owner:** Pending
 **Review date (UTC):** Pending
-**Source revision:** `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df`
+**Source revision:** `e59f902370ee9a0c63d4ce9821bf641c671285f883f7f2814515c39a5ebc1947` (verified pipeline baseline); harmonic renderer added afterward and awaits exact-head validation.
 **Outstanding decisions:** StoryBuilder canonical destination/route/scene/beat/map/return IDs; Pages workflow and experience implementation; source/instrument expansion; general processing graph; recording/device adapters; channel layouts; acoustic-space model and licensed measurement data.
 
 
 ## New composition primitive — 2026-12-17
 
-The offline signal-processing slice now includes `SignalProcessorPipeline`: a fixed ordered sequence of named transformations. It snapshots and validates stage identities, enforces stable sample rate/channel/frame dimensions at every boundary, and reports the failing stage while retaining the original exception, including outer and nested stage identities when pipelines are composed. Its tests cover declared order, repeatability, input immutability, duplicate/empty-stage rejection, dimension invariants, and nested failure attribution. This is not a general-purpose editable DSP graph, real-time scheduler, plugin host, or streaming engine. The initial pipeline implementation at `a15bce311a2c4305e6ebca691d403de4bfd553908ca27dac8f4ed1fd9f13bad4` passed exact-head .NET 10 CI and Sith Policy; the nested-failure enhancement is awaiting its own exact-head validation.
+The offline signal-processing slice now includes `SignalProcessorPipeline`: a fixed ordered sequence of named transformations. It snapshots and validates stage identities, enforces stable sample rate/channel/frame dimensions at every boundary, and reports the failing stage while retaining the original exception, including outer and nested stage identities when pipelines are composed. Its tests cover declared order, repeatability, input immutability, duplicate/empty-stage rejection, dimension invariants, and nested failure attribution. This is not a general-purpose editable DSP graph, real-time scheduler, plugin host, or streaming engine. The initial pipeline implementation at `a15bce311a2c4305e6ebca691d403de4bfd553908ca27dac8f4ed1fd9f13bad4` passed exact-head .NET 10 CI and Sith Policy; the nested-failure enhancement passed exact-head CI and Sith Policy at `e59f902370ee9a0c63d4ce9821bf641c671285f883f7f2814515c39a5ebc1947`.
+
+
+## New source model — 2026-12-17
+
+`HarmonicToneRenderer` adds bounded additive harmonic synthesis: one fundamental plus an explicit, snapshotted collection of harmonic partials with individual amplitude and phase. Harmonic numbers are unique positive integers; every partial frequency must remain strictly below Nyquist; partial amplitudes must sum to no more than one before the master amplitude is applied. The renderer does not normalize or clip. Focused tests cover deterministic composition, peak bounds, collection snapshotting, Nyquist rejection, duplicate harmonics, invalid amplitude totals, empty/null partials, and non-finite phase. Exact-head CI/Sith validation is pending for this increment.
