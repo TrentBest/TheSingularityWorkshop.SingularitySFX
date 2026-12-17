@@ -87,3 +87,8 @@ Do not add a third-party 3D framework or claim a live studio UI. The future spat
 **Review date (UTC):** Pending
 **Source revision:** `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df`
 **Outstanding decisions:** StoryBuilder canonical destination/route/scene/beat/map/return IDs; Pages workflow and experience implementation; source/instrument expansion; general processing graph; recording/device adapters; channel layouts; acoustic-space model and licensed measurement data.
+
+
+## New composition primitive — 2026-12-17
+
+The offline signal-processing slice now includes `SignalProcessorPipeline`: a fixed ordered sequence of named transformations. It snapshots and validates stage identities, enforces stable sample rate/channel/frame dimensions at every boundary, and reports the failing stage while retaining the original exception. Its tests cover declared order, repeatability, input immutability, duplicate/empty-stage rejection, and stage-specific failures. This is not yet a general-purpose editable DSP graph, real-time scheduler, plugin host, or streaming engine. Exact-head CI and Sith policy for this new increment are pending at the time of this brief update.
