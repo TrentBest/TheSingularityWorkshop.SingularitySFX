@@ -24,7 +24,7 @@ public sealed class NotchFilterProcessorTests
 
     [Theory]
     [InlineData(500.0)]
-    [InlineData(8_000.0)]
+    [InlineData(1_000.0)]
     public void Apply_PreservesFrequenciesAwayFromNotch(double frequencyHz)
     {
         const int sampleRate = 48_000;
