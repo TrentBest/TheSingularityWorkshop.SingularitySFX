@@ -23,9 +23,10 @@ The first executable vertical slice now exists on `development`:
 - `LinearGainProcessor` applies a finite, non-negative linear amplitude ratio, preserves signal metadata and frame count, does not mutate its input, and leaves clipping/quantization to the selected output encoder.
 - `TremoloProcessor` applies deterministic sinusoidal amplitude modulation with explicit rate, depth, and phase; its unipolar gain range attenuates without amplifying, preserves metadata/frame count, and does not mutate its input.
 - `LowPassFilterProcessor` applies a second-order low-pass biquad with cutoff in hertz and dimensionless Q (default Butterworth Q = 1/√2); it validates cutoff below Nyquist and Q in (0, 20], preserves signal dimensions, rejects non-finite output, and leaves float output unclipped.
+- `HighPassFilterProcessor` applies the complementary second-order high-pass biquad with the same cutoff/Q contract; tests verify low-frequency rejection, high-frequency passband, determinism, and input immutability.
 - `Pcm16WaveEncoder` converts the rendered signal to a mono PCM16 RIFF/WAVE artifact with canonical little-endian headers and a SHA-256 content digest.
 - Input limits reject unsupported sample rates, non-finite values, invalid amplitudes, frequencies at/above Nyquist, and durations outside the bounded render window. Envelope and gain stages reject invalid parameters and non-finite float32 output.
-- Focused tests cover render metadata and repeatability, amplitude bounds, silence, invalid parameter rejection, envelope stage behavior and input immutability, linear gain/attenuation/amplification, low-pass stop-band attenuation and deterministic output, PCM16/WAVE header fields, full-scale quantization, and stable artifact digests.
+- Focused tests cover render metadata and repeatability, amplitude bounds, silence, invalid parameter rejection, envelope stage behavior and input immutability, linear gain/attenuation/amplification, low-pass and high-pass frequency response, deterministic output, PCM16/WAVE header fields, full-scale quantization, and stable artifact digests.
 - CreatorNetwork's source-pinned integration test exercises the real renderer → ADSR envelope → PCM16 encoder → local media upload → immutable project revision → independent digest read-back path. Its host access policy and owner scope are test fixtures, not production authentication or authorization. The exact source revision is pinned in CreatorNetwork CI.
 - `.github/workflows/ci.yml` runs the .NET 10 test project on pushes and pull requests.
 
@@ -68,7 +69,7 @@ A note event is not a waveform. An instrument model is not a room. A room-pressu
 ## Next implementation sequence
 
 1. Extend the oscillator, envelope, gain, and tremolo stages into a small composable offline signal graph only when signal and parameter semantics are explicit.
-2. Extend filter coverage (high-pass, band-pass, and explicit response/phase behavior) and define processor ordering before exposing graph composition. The first low-pass biquad is now implemented; it is not yet a complete filter suite.
+2. Extend filter coverage (band-pass and explicit response/phase behavior) and define processor ordering before exposing graph composition. Low-pass and high-pass biquads now exist; this is not yet a complete filter suite.
 3. Add canonical signal metadata and additional encoded artifact boundaries (sample format, channel layout, sample rate, frame count, digest); keep creator revision ownership in CreatorNetwork.
 4. Add recording/capture contracts separately from device-specific host adapters.
 5. Add data-driven venue profiles and measurement references; verify source, license, attribution, and redistribution rights before including external datasets.
