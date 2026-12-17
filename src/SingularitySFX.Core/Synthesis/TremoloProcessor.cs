@@ -12,9 +12,10 @@ public sealed record TremoloRequest(
     double PhaseRadians = 0.0);
 
 /// <summary>
-/// Applies a deterministic, unipolar sinusoidal amplitude modulation to an offline signal.
-/// The gain varies from 1 - Depth to 1, so this stage attenuates but never amplifies.
-/// It preserves sample rate and frame count and does not mutate the input.
+/// Applies deterministic unipolar sinusoidal amplitude modulation to an offline signal.
+/// Per-frame gain is 1 - Depth * (1 - sin(phase + rate * time)) / 2, varying
+/// from 1 - Depth to 1. This stage attenuates but never amplifies, preserves sample
+/// rate and frame count, and does not mutate the input.
 /// </summary>
 public sealed class TremoloProcessor
 {
