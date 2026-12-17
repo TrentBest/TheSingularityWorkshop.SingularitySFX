@@ -1,8 +1,8 @@
 # CreatorNetwork integration evidence
 
 **Status date:** 2026-12-16 (latest verified run: 2026-12-17 UTC)  
-**SingularitySFX source revision consumed by CreatorNetwork:** [`758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df`](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/commit/2e674684e48077dd13b3d0d6b6371cebe42811e45b434e41b6ed6c50f33d1cb3)  
-**CreatorNetwork integration source checkpoint:** [`1585fe1fb27e8d5526d2f5a19df0550163f1bcd1`](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/commit/587e56230d1469a606b0a83db80065c371e08b87)
+**SingularitySFX source revision consumed by CreatorNetwork:** [`758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df`](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/commit/758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df)  
+**CreatorNetwork integration source checkpoint:** [`1585fe1fb27e8d5526d2f5a19df0550163f1bcd1`](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/commit/1585fe1fb27e8d5526d2f5a19df0550163f1bcd1)
 
 ## Verified vertical slice
 
@@ -32,7 +32,7 @@ The integration test is [SfxToCreatorProjectRevisionTests.cs](https://github.com
 - [SingularitySFX CI #49978654327](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978654327) — passed on the exact pinned source revision, including the notch-filter response/validation tests.
 - [SingularitySFX Sith Policy #49978654303](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978654303) — passed on the exact pinned source revision.
 - [CreatorNetwork CI #49978708722](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/actions/runs/49978708722) — passed on CreatorNetwork checkpoint `1585fe1`, including the pinned SingularitySFX core tests and the expanded real integration test. The workflow verified the exact SFX source pin before building and testing.
-- [CreatorNetwork Pages artifact #49971410316](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/actions/runs/49971410316) — artifact validation/upload passed; the separate deployment job was skipped by its manual gate.
+- [CreatorNetwork Pages artifact #49978881380](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/actions/runs/49978881380) — artifact validation/upload passed; the separate deployment job was skipped by its manual gate.
 
 These are checkpoint-specific results. They do not validate later commits automatically.
 
@@ -42,7 +42,7 @@ This proof is deliberately local and bounded:
 
 - The CreatorNetwork test host replaces the access policy with a permissive **test fixture** and supplies a test owner scope. Neither is production authentication or authorization.
 - CreatorNetwork owns creator projects, immutable revisions, publication, provenance, and the finalized-media handoff.
-- SingularitySFX owns sound synthesis, envelope processing, gain processing, and audio encoding.
+- SingularitySFX owns sound synthesis, envelope processing, gain, modulation, filtering, and audio encoding.
 - The SHA-256 digest establishes byte integrity only. It does not establish creator identity, ownership, license, redistribution permission, or audience authorization.
 - No recording/capture, live playback, real-time scheduling, production device adapter, remote Creator Node, public hosting, or independent-provider federation is demonstrated.
 
