@@ -15,6 +15,7 @@ public sealed class LinearAdsrEnvelopeProcessorTests
             SampleRateHz: 8_000,
             FrequencyHz: 2_000,
             DurationSeconds: 8.0 / 8_000,
+            Amplitude: 1.0,
             PhaseRadians: Math.PI / 2.0));
 
         var output = _processor.Apply(input, new LinearAdsrEnvelopeRequest(
@@ -51,6 +52,7 @@ public sealed class LinearAdsrEnvelopeProcessorTests
             SampleRateHz: 8_000,
             FrequencyHz: 2_000,
             DurationSeconds: 4.0 / 8_000,
+            Amplitude: 1.0,
             PhaseRadians: Math.PI / 2.0));
 
         var output = _processor.Apply(input, new LinearAdsrEnvelopeRequest(0, 0, 0.25, 0));
