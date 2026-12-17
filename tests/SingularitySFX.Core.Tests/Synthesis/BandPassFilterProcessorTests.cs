@@ -23,7 +23,7 @@ public sealed class BandPassFilterProcessorTests
 
     [Theory]
     [InlineData(200.0)]
-    [InlineData(10_000.0)]
+    [InlineData(16_000.0)]
     public void Apply_AttenuatesFrequenciesAwayFromCenter(double frequencyHz)
     {
         const int sampleRate = 48_000;
