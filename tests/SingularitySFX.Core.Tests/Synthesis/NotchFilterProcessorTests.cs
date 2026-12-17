@@ -12,7 +12,7 @@ public sealed class NotchFilterProcessorTests
     public void Apply_RejectsCenterFrequency()
     {
         const int sampleRate = 48_000;
-        var input = _renderer.Render(new SineToneRequest(sampleRate, 1_000, 0.1));
+        var input = _renderer.Render(new SineToneRequest(sampleRate, 4_000, 0.1));
 
         var output = _processor.Apply(input, new NotchFilterRequest(4_000, 1.0));
         var inputRms = Rms(input.Samples.Span[2_000..]);
