@@ -36,7 +36,7 @@ public sealed class LowPassFilterProcessorTests
     }
 
     [Fact]
-    public void Apply_PreservesDcSteadyState()
+    public void Apply_PreservesSilenceWithoutGeneratingOutput()
     {
         var input = _renderer.Render(new SineToneRequest(
             SampleRateHz: 8_000,
