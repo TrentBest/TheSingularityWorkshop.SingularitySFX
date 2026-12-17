@@ -1,0 +1,89 @@
+# SingularitySFX — Repository Experience Brief
+
+> Owner-maintained handoff for StoryBuilder coordination. This brief describes a proposed Signal Foundry experience and the verified offline sound domain; it does not claim a Pages site, live audio device, or canonical StoryBuilder destination exists.
+
+## Identity
+
+- **Repository:** TrentBest/TheSingularityWorkshop.SingularitySFX
+- **Accountable owner:** TrentBest
+- **Purpose in one sentence:** SingularitySFX is the Workshop's sound foundry: it owns sound-source authoring, offline synthesis, deterministic DSP/signal processing, encoding, and specialist output artifacts.
+- **Intended visitor:** Sound designers, creators, simulation authors, and Workshop builders who need inspectable and repeatable sound capabilities.
+- **What the visitor should understand after the opening:** A sound is produced through explicit source and processing stages; each stage has parameters, constraints, tests, and an owner.
+- **Primary destination / Pages URL:** Proposed Signal Foundry room inside the Creator Exchange; no SingularitySFX Pages workflow or public route currently exists.
+- **Return path to the Workshop:** Pending StoryBuilder canonical destination and return-passage assignment.
+
+## Opening cinematic
+
+**Premise:** The visitor enters a quiet acoustic workshop. A source tone appears as a waveform; envelope, gain, modulation, and filter stages illuminate in sequence; the result becomes an inspectable PCM16 WAV artifact with a content digest. A second view reveals that physical propagation, device output, and creator publication belong to other specialist domains.
+
+**Target duration:** 20–45 seconds for a future authored opening.
+
+| Beat | Visitor sees / hears | Purpose | Evidence classification |
+|---|---|---|---|
+| Threshold | A silent waveform instrument in a darkened foundry | Establish that sound is authored, not autoplayed | Planned |
+| Reveal | A 440 Hz source signal gains an ADSR envelope, gain, tremolo, and filters | Show the current offline processing vocabulary | Live in .NET core; visual/audio presentation is planned |
+| Demonstration | The signal is encoded to mono PCM16 WAV and its digest is inspected | Show a real artifact boundary | Live in .NET core and tests |
+| Identity | SingularitySFX is named as the sound-source/DSP owner; CreatorNetwork and Physics ownership are shown separately | Preserve domain boundaries | Factual |
+| Invitation | Visitor deliberately enables a preview and inspects processing stages | Give control to the visitor | Planned; no playback/device adapter exists |
+
+- **Skip:** Required for a future cinematic opening; not yet implemented.
+- **Replay:** Required for a future cinematic opening; not yet implemented.
+- **Sound-off equivalent:** Waveform, parameter labels, stage diagrams, and captions must explain the complete experience without audio.
+- **Captions / transcript:** Required for any narration or sound demonstration.
+- **Reduced-motion behavior:** Provide a static signal-chain and waveform view.
+- **Media sources and rights/provenance:** Use original generated test signals or Workshop-owned recordings. External samples and impulse responses require source, license, attribution, and redistribution review.
+- **Autoplay audio:** Off. A preview may start only after an explicit visitor gesture.
+
+## Navigation model
+
+- [ ] FPS / first-person — candidate future manifestation using the Workshop rendering/visualization stack; not implemented.
+- [x] Domain-specific controls — intended future sound-studio controls for source parameters, envelope, modulation, filters, and artifact inspection.
+- [ ] Static / guided authoring journey — may be used as an accessible fallback, but is not yet built.
+
+Do not add a third-party 3D framework or claim a live studio UI. The future spatial presentation must consume the Workshop's owned rendering/visualization capabilities when those integrations are available and verified.
+
+## Technical truth and evidence
+
+| Claim shown to visitor | Classification | Implementation location | Test / source evidence | Last verified SHA |
+|---|---|---|---|---|
+| Bounded offline mono float32 sine rendering | Live | `src/SingularitySFX.Core/Synthesis/SineToneRenderer.cs` | `SineToneRendererTests` | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
+| Linear ADSR, gain, and tremolo processing | Live | `src/SingularitySFX.Core/Synthesis` | Focused processor tests | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
+| Low-pass, high-pass, band-pass, and notch biquad filtering | Live | `src/SingularitySFX.Core/Synthesis` | Focused frequency-response, determinism, immutability, and validation tests | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
+| Mono PCM16 RIFF/WAVE encoding and SHA-256 content digest | Live | `src/SingularitySFX.Core/Encoding/Pcm16WaveEncoder.cs` | Encoder tests cover headers, quantization, and stable digest | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
+| CreatorNetwork records finalized WAV bytes in an immutable project revision and independently verifies read-back | Live in automated local integration test | CreatorNetwork integration test pinned to this source revision | CreatorNetwork exact-head CI is running; do not claim integration validation until its run passes | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
+| Recording, real-time playback/scheduling, multichannel processing, room-acoustics simulation, or device adapters | Not implemented | — | No implementation/test evidence | — |
+
+## Visual and audio ownership
+
+- **Visualization source / owner:** Visualize owns visualization and scene resource realization.
+- **Rendering source / owner:** Renderer owns observer-relative rendering policy and representations.
+- **Audio or score source / owner:** SingularitySFX owns sound generation and DSP; Experiences owns score/performance intent; Physics owns physical source/listener propagation calculations.
+- **Asset provenance and approval:** CreatorNetwork owns creator-project asset references, rights/provenance declarations, immutable revisions, and publication.
+- **Fallback when an optional provider is unavailable:** Keep offline rendering and artifact inspection usable; show playback or spatialization as unavailable rather than simulating a production device path.
+- **Unverified integrations that must not be implied:** Real-time device I/O, recording/capture, spatial audio, measured venue responses, production Physics waveform propagation, or hosted CreatorNetwork publishing.
+
+## Status and visitor handoff
+
+- **Build status source:** [SingularitySFX CI](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/workflows/ci.yml)
+- **Test status source:** [SingularitySFX CI](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/workflows/ci.yml)
+- **Pages artifact / workflow evidence:** None yet; this repository currently has no Pages workflow or site.
+- **Known limitations:** Offline mono float32 only; one sine source; bounded envelope/gain/tremolo and four biquad filter types; mono PCM16 output. No general synthesis graph, sample recording, real-time scheduling, playback device adapter, multichannel format, validated venue/room acoustic model, or production authorization.
+- **Next meaningful action for the visitor:** Inspect a reproducible offline signal chain and compare source parameters, processor behavior, and final artifact digest.
+- **Related repository handoffs and why they matter:** CreatorNetwork owns project revisions and publication; Physics owns physical propagation; Experiences owns performance intent; StoryBuilder owns shared narrative continuity and destination placement.
+
+## Acceptance record
+
+- [ ] Opening explains the sound domain's actual capabilities.
+- [ ] Skip and Replay are available.
+- [ ] Essential meaning survives sound-off and reduced-motion settings.
+- [ ] Navigation model is introduced before required interaction.
+- [ ] Controls invoke the tested core or are clearly marked planned.
+- [x] Status and source evidence are linked.
+- [x] Live, simulated, illustrative, and planned capabilities are distinguished in this brief.
+- [ ] Return-to-Workshop path works.
+- [x] Owning repository build and tests pass at exact source revision `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df`.
+
+**Reviewed by repository owner:** Pending
+**Review date (UTC):** Pending
+**Source revision:** `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df`
+**Outstanding decisions:** StoryBuilder canonical destination/route/scene/beat/map/return IDs; Pages workflow and experience implementation; source/instrument expansion; general processing graph; recording/device adapters; channel layouts; acoustic-space model and licensed measurement data.
