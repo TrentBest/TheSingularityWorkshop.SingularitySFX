@@ -91,6 +91,7 @@ A note event is not a waveform. An instrument model is not a room. A room-pressu
 
 ## Related domain work
 
+- [StoryBuilder Pages experience brief](docs/STORYBUILDER_EXPERIENCE_BRIEF.md)
 - [CreatorNetwork](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork)
 - [Experiences](https://github.com/TrentBest/TheSingularityWorkshop.Experiences)
 - [Physics](https://github.com/TrentBest/TheSingularityWorkshop.Physics)
