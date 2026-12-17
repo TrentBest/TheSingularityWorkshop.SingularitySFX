@@ -48,7 +48,7 @@ Do not add a third-party 3D framework or claim a live studio UI. The future spat
 |---|---|---|---|---|
 | Bounded offline mono float32 sine rendering | Live | `src/SingularitySFX.Core/Synthesis/SineToneRenderer.cs` | `SineToneRendererTests` | `e59f902370ee9a0c63d4ce9821bf641c671285f883f7f2814515c39a5ebc1947` |
 | Additive harmonic source rendering with validated partials | Live; exact-head CI and Sith passed at `8474416c33dd6c356c106ea76b7f8498cf5e6d5c012b91fc319b7de9e55d69a4` | `src/SingularitySFX.Core/Synthesis/HarmonicToneRenderer.cs` | `HarmonicToneRendererTests` | `8474416c33dd6c356c106ea76b7f8498cf5e6d5c012b91fc319b7de9e55d69a4` |
-| Reusable named harmonic instrument spectra; independent requests at different pitches | Implemented on current development head; exact-head CI/Sith pending | `src/SingularitySFX.Core/Synthesis/HarmonicInstrumentDefinition.cs` | `HarmonicInstrumentDefinitionTests` | Pending current-head CI |
+| Reusable named harmonic instrument spectra; independent requests at different pitches | Live; exact-head .NET 10 CI and Sith Policy passed | `src/SingularitySFX.Core/Synthesis/HarmonicInstrumentDefinition.cs` | `HarmonicInstrumentDefinitionTests` | Pending current-head CI |
 | Linear ADSR, gain, and tremolo processing | Live | `src/SingularitySFX.Core/Synthesis` | Focused processor tests | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
 | Low-pass, high-pass, band-pass, and notch biquad filtering | Live | `src/SingularitySFX.Core/Synthesis` | Focused frequency-response, determinism, immutability, and validation tests | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
 | Mono PCM16 RIFF/WAVE encoding and SHA-256 content digest | Live | `src/SingularitySFX.Core/Encoding/Pcm16WaveEncoder.cs` | Encoder tests cover headers, quantization, and stable digest | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
@@ -87,7 +87,7 @@ Do not add a third-party 3D framework or claim a live studio UI. The future spat
 
 **Reviewed by repository owner:** Pending
 **Review date (UTC):** Pending
-**Source revision:** Harmonic renderer ownership correction at `8474416c33dd6c356c106ea76b7f8498cf5e6d5c012b91fc319b7de9e55d69a4` passed exact-head CI and Sith Policy; reusable instrument-definition increment is newer and awaits exact-head validation.
+**Source revision:** `5b88c87a2e231cddadadb2855dae79cbbb7f635c1e6015178e42b991193e80e0` — reusable instrument-definition increment; exact-head .NET 10 CI and Sith Policy both passed.
 **Outstanding decisions:** StoryBuilder canonical destination/route/scene/beat/map/return IDs; Pages workflow and experience implementation; source/instrument expansion; general processing graph; recording/device adapters; channel layouts; acoustic-space model and licensed measurement data.
 
 
@@ -98,7 +98,7 @@ The offline signal-processing slice now includes `SignalProcessorPipeline`: a fi
 
 ## New source model — 2026-12-17
 
-`HarmonicToneRenderer` adds bounded additive harmonic synthesis: one fundamental plus an explicit, snapshotted collection of harmonic partials with individual amplitude and phase. Harmonic numbers are unique positive integers; every partial frequency must remain strictly below Nyquist; partial amplitudes must sum to no more than one before the master amplitude is applied. The renderer does not normalize or clip. Focused tests cover deterministic composition, peak bounds, collection snapshotting, Nyquist rejection, duplicate harmonics, invalid amplitude totals, empty/null partials, and non-finite phase. Exact-head CI/Sith validation is pending for this increment.
+`HarmonicToneRenderer` adds bounded additive harmonic synthesis: one fundamental plus an explicit, snapshotted collection of harmonic partials with individual amplitude and phase. Harmonic numbers are unique positive integers; every partial frequency must remain strictly below Nyquist; partial amplitudes must sum to no more than one before the master amplitude is applied. The renderer does not normalize or clip. Focused tests cover deterministic composition, peak bounds, collection snapshotting, Nyquist rejection, duplicate harmonics, invalid amplitude totals, empty/null partials, and non-finite phase. Exact-head .NET 10 CI and Sith Policy passed at `5b88c87a2e231cddadadb2855dae79cbbb7f635c1e6015178e42b991193e80e0`.
 
 
 ## Reusable source definition — 2026-12-17
