@@ -12,7 +12,10 @@ public sealed record SeededNoiseRequest(
 
 /// <summary>
 /// Deterministic offline uniform-noise source using the explicitly specified
-/// xorshift32 recurrence. No device, scheduler, file-system, or host dependencies.
+/// xorshift32 recurrence. Each state transition applies XOR/shift operations by
+/// 13, 17, and 5 bits; the upper 24 bits map uniformly to [-1, 1). This is a
+/// reproducible utility generator, not a cryptographic or statistically certified
+/// noise source. No device, scheduler, file-system, or host dependencies.
 /// </summary>
 public sealed class SeededNoiseRenderer
 {
