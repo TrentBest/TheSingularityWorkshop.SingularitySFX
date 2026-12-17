@@ -74,14 +74,14 @@ A note event is not a waveform. An instrument model is not a room. A room-pressu
 ## Next implementation sequence
 
 1. Grow source authoring from reusable instrument spectra toward explicitly modeled excitation and performance variation; keep note/render requests separate from instrument identity and avoid a global preset registry until persistence/versioning has an owner.
-2. Grow the fixed offline pipeline only where processor input/output semantics, metadata invariants, and failure attribution remain explicit; introduce editable graph semantics only with a separately tested graph model.
-2. Expand filter response/phase characterization and add processor-specific response tests. The current low-pass, high-pass, band-pass, and notch biquads are a tested starter set, not a complete filter suite.
-3. Add canonical signal metadata and additional encoded artifact boundaries (sample format, channel layout, sample rate, frame count, digest); keep creator revision ownership in CreatorNetwork.
-4. Add recording/capture contracts separately from device-specific host adapters.
-5. Add data-driven venue profiles and measurement references; verify source, license, attribution, and redistribution rights before including external datasets.
-6. Integrate with Physics through explicit source/receiver/propagation contracts; do not reimplement physical calculations.
-7. Expose parameters in a real studio UI only after the controls invoke the tested core.
-8. Extend the existing CreatorNetwork integration proof from its test-only host policy to a separately reviewed trusted-host authentication/authorization contract; keep publication and creator revision ownership in CreatorNetwork.
+3. Grow the fixed offline pipeline only where processor input/output semantics, metadata invariants, and failure attribution remain explicit; introduce editable graph semantics only with a separately tested graph model.
+4. Expand filter response/phase characterization and add processor-specific response tests. The current low-pass, high-pass, band-pass, and notch biquads are a tested starter set, not a complete filter suite.
+5. Add canonical signal metadata and additional encoded artifact boundaries (sample format, channel layout, sample rate, frame count, digest); keep creator revision ownership in CreatorNetwork.
+6. Add recording/capture contracts separately from device-specific host adapters.
+7. Add data-driven venue profiles and measurement references; verify source, license, attribution, and redistribution rights before including external datasets.
+8. Integrate with Physics through explicit source/receiver/propagation contracts; do not reimplement physical calculations.
+9. Expose parameters in a real studio UI only after the controls invoke the tested core.
+10. Extend the existing CreatorNetwork integration proof from its test-only host policy to a separately reviewed trusted-host authentication/authorization contract; keep publication and creator revision ownership in CreatorNetwork.
 
 ## Verification and evidence rules
 
