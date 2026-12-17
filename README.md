@@ -20,10 +20,11 @@ The first executable vertical slice now exists on `development`:
 - `SingularitySFX.Core` is a host-independent .NET 10 library.
 - `SineToneRenderer` renders bounded offline mono float32 sine signals from explicit sample rate, frequency, duration, amplitude, and initial phase.
 - `LinearAdsrEnvelopeProcessor` applies an explicit linear attack/decay/sustain/release gain curve to an existing offline signal without mutating the input or changing its frame count.
+- `LinearGainProcessor` applies a finite, non-negative linear amplitude ratio, preserves signal metadata and frame count, does not mutate its input, and leaves clipping/quantization to the selected output encoder.
 - `Pcm16WaveEncoder` converts the rendered signal to a mono PCM16 RIFF/WAVE artifact with canonical little-endian headers and a SHA-256 content digest.
-- Input limits reject unsupported sample rates, non-finite values, invalid amplitudes, frequencies at/above Nyquist, and durations outside the bounded render window. Envelope stages reject invalid gains/durations and stage combinations that exceed the signal length.
-- Focused tests cover output metadata/frame count, repeatability for the same request, amplitude bounds, silence, invalid parameter rejection, envelope stage behavior and input immutability, PCM16/WAVE header fields, full-scale quantization, and stable artifact digests.
-- CreatorNetwork's source-pinned integration test now exercises the real renderer → ADSR envelope → PCM16 encoder → local media upload → immutable project revision → independent digest read-back path. Its host access policy is a test fixture, not production authentication or authorization; exact-head consumer CI is pending.
+- Input limits reject unsupported sample rates, non-finite values, invalid amplitudes, frequencies at/above Nyquist, and durations outside the bounded render window. Envelope and gain stages reject invalid parameters and non-finite float32 output.
+- Focused tests cover render metadata and repeatability, amplitude bounds, silence, invalid parameter rejection, envelope stage behavior and input immutability, linear gain/attenuation/amplification, PCM16/WAVE header fields, full-scale quantization, and stable artifact digests.
+- CreatorNetwork's source-pinned integration test exercises the real renderer → ADSR envelope → PCM16 encoder → local media upload → immutable project revision → independent digest read-back path. Its host access policy and owner scope are test fixtures, not production authentication or authorization. The exact source revision is pinned in CreatorNetwork CI.
 - `.github/workflows/ci.yml` runs the .NET 10 test project on pushes and pull requests.
 
 This remains a deliberately bounded offline synthesis-and-encoding slice—not a DAW, recording engine, general synthesis graph, full DSP suite, spatial renderer, venue simulator, or production device adapter. Repeatability is verified for identical requests in the same test environment; cross-runtime bit-identical floating-point output is not claimed. No audio file capture, persistent asset store, live playback, or real-time scheduling is implemented.
@@ -62,8 +63,8 @@ A note event is not a waveform. An instrument model is not a room. A room-pressu
 
 ## Next implementation sequence
 
-1. Extend the oscillator and envelope into a small composable offline signal graph only when signal and parameter semantics are explicit.
-2. Add independently testable gain, modulation, and filter stages with unit-aware parameter validation and deterministic offline tests.
+1. Extend the oscillator, envelope, and gain stages into a small composable offline signal graph only when signal and parameter semantics are explicit.
+2. Add independently testable modulation and filter stages with unit-aware parameter validation and deterministic offline tests.
 3. Add canonical signal metadata and additional encoded artifact boundaries (sample format, channel layout, sample rate, frame count, digest); keep creator revision ownership in CreatorNetwork.
 4. Add recording/capture contracts separately from device-specific host adapters.
 5. Add data-driven venue profiles and measurement references; verify source, license, attribution, and redistribution rights before including external datasets.
