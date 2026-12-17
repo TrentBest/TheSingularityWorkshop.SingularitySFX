@@ -19,12 +19,13 @@ The first executable vertical slice now exists on `development`:
 
 - `SingularitySFX.Core` is a host-independent .NET 10 library.
 - `SineToneRenderer` renders bounded offline mono float32 sine signals from explicit sample rate, frequency, duration, amplitude, and initial phase.
+- `LinearAdsrEnvelopeProcessor` applies an explicit linear attack/decay/sustain/release gain curve to an existing offline signal without mutating the input or changing its frame count.
 - `Pcm16WaveEncoder` converts the rendered signal to a mono PCM16 RIFF/WAVE artifact with canonical little-endian headers and a SHA-256 content digest.
-- Input limits reject unsupported sample rates, non-finite values, invalid amplitudes, frequencies at/above Nyquist, and durations outside the bounded render window.
-- The focused test project covers output metadata/frame count, repeatability for the same request, amplitude bounds, silence, invalid parameter rejection, PCM16/WAVE header fields, full-scale quantization, and stable artifact digests.
+- Input limits reject unsupported sample rates, non-finite values, invalid amplitudes, frequencies at/above Nyquist, and durations outside the bounded render window. Envelope stages reject invalid gains/durations and stage combinations that exceed the signal length.
+- Focused tests cover output metadata/frame count, repeatability for the same request, amplitude bounds, silence, invalid parameter rejection, envelope stage behavior and input immutability, PCM16/WAVE header fields, full-scale quantization, and stable artifact digests.
 - `.github/workflows/ci.yml` runs the .NET 10 test project on pushes and pull requests.
 
-This is a deliberately small executable offline synthesis-and-encoding slice—not a DAW, recording engine, general synthesis graph, DSP suite, spatial renderer, venue simulator, or production device adapter. Repeatability is verified for identical requests in the same test environment; cross-runtime bit-identical floating-point output is not claimed. No audio file encoding, persistent asset store, live playback, or real-time scheduling is implemented.
+This remains a deliberately bounded offline synthesis-and-encoding slice—not a DAW, recording engine, general synthesis graph, full DSP suite, spatial renderer, venue simulator, or production device adapter. Repeatability is verified for identical requests in the same test environment; cross-runtime bit-identical floating-point output is not claimed. No audio file capture, persistent asset store, live playback, or real-time scheduling is implemented.
 
 ## Domain boundaries across the Workshop
 
@@ -47,6 +48,8 @@ excitation + instrument model       (SingularitySFX)
         ↓
 emitted source signal               (SingularitySFX)
         ↓
+amplitude envelope / signal shaping (SingularitySFX)
+        ↓
 physical propagation / reception    (Physics, where implemented)
         ↓
 mix / monitoring / device output    (host and specialist output adapters)
@@ -58,9 +61,9 @@ A note event is not a waveform. An instrument model is not a room. A room-pressu
 
 ## Next implementation sequence
 
-1. Extend the oscillator into a small composable offline signal graph only when the signal contract and parameter semantics are explicit.
-2. Add envelope and gain stages with unit-aware parameter validation and deterministic offline tests.
-3. Add canonical signal metadata and an encoded artifact boundary (sample format, channel layout, sample rate, frame count, digest); keep creator revision ownership in CreatorNetwork.
+1. Extend the oscillator and envelope into a small composable offline signal graph only when signal and parameter semantics are explicit.
+2. Add independently testable gain, modulation, and filter stages with unit-aware parameter validation and deterministic offline tests.
+3. Add canonical signal metadata and additional encoded artifact boundaries (sample format, channel layout, sample rate, frame count, digest); keep creator revision ownership in CreatorNetwork.
 4. Add recording/capture contracts separately from device-specific host adapters.
 5. Add data-driven venue profiles and measurement references; verify source, license, attribution, and redistribution rights before including external datasets.
 6. Integrate with Physics through explicit source/receiver/propagation contracts; do not reimplement physical calculations.
@@ -79,10 +82,7 @@ A note event is not a waveform. An instrument model is not a room. A room-pressu
 
 ## Related domain work
 
-- [Real-world venues and reference spaces](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/issues/3) — open research and modeling scope.
-- [CreatorNetwork](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork) — project/revision, publication, distribution, and creator economics.
-- [Experiences](https://github.com/TrentBest/TheSingularityWorkshop.Experiences) — authored sound compositions and Experience definitions.
-- [Physics](https://github.com/TrentBest/TheSingularityWorkshop.Physics) — physical propagation models and evidence.
-- [StoryBuilder](https://github.com/TrentBest/StoryBuilder) — canonical narrative and visitor journey.
-
-**CI environment note — 2026-12-16:** this repository's Git object format is SHA-256. The first GitHub Actions run failed during checkout because the runner initialized a SHA-1 worktree and could not fetch the 64-character commit ref; the test step never ran. The workflow now sets `init.defaultObjectFormat=sha256` before checkout and explicitly verifies `git rev-parse --show-object-format`. A corrected-head CI run is now queued/pending as [run 49694614462](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49694614462); it has not completed, so the build/test result remains unverified and no green CI claim is made.
+- [CreatorNetwork](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork)
+- [Experiences](https://github.com/TrentBest/TheSingularityWorkshop.Experiences)
+- [Physics](https://github.com/TrentBest/TheSingularityWorkshop.Physics)
+- [StoryBuilder](https://github.com/TrentBest/StoryBuilder)
