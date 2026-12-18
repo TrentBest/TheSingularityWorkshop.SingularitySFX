@@ -20,7 +20,8 @@ The first executable vertical slice now exists on `development`:
 - `SingularitySFX.Core` is a host-independent .NET 10 library.
 - `SineToneRenderer` renders bounded offline mono float32 sine signals from explicit sample rate, frequency, duration, amplitude, and initial phase.
 - `HarmonicToneRenderer` renders additive harmonic sources from an explicit fundamental and a snapshotted set of partials, each with harmonic number, amplitude, and phase. It rejects duplicate harmonics, partials at/above Nyquist, non-finite parameters, and partial-amplitude sums above one; it does not normalize or clip.
-- `SeededNoiseRenderer` produces bounded offline mono float32 uniform-noise signals from an explicit non-zero 32-bit seed using a specified xorshift32 recurrence; identical requests are repeatable, distinct seeds produce distinct sequences, and the generator is not cryptographic.\n- `HarmonicInstrumentDefinition` is a reusable, pitch-independent named spectrum. It validates and snapshots unique positive harmonic partials, exposes the spectrum read-only, and creates independent note requests at caller-selected pitches, durations, and master amplitudes. It is a value definition, not a global preset registry or instrument-performance engine.
+- `SeededNoiseRenderer` produces bounded offline mono float32 uniform-noise signals from an explicit non-zero 32-bit seed using a specified xorshift32 recurrence; identical requests are repeatable, distinct seeds produce distinct sequences, and the generator is not cryptographic.
+- `HarmonicInstrumentDefinition` is a reusable, pitch-independent named spectrum. It validates and snapshots unique positive harmonic partials, exposes the spectrum read-only, and creates independent note requests at caller-selected pitches, durations, and master amplitudes. It is a value definition, not a global preset registry or instrument-performance engine.
 - `LinearAdsrEnvelopeProcessor` applies an explicit linear attack/decay/sustain/release gain curve to an existing offline signal without mutating the input or changing its frame count.
 - `LinearGainProcessor` applies a finite, non-negative linear amplitude ratio, preserves signal metadata and frame count, does not mutate its input, and leaves clipping/quantization to the selected output encoder.
 - `TremoloProcessor` applies deterministic sinusoidal amplitude modulation with explicit rate, depth, and phase; its unipolar gain range attenuates without amplifying, preserves metadata/frame count, and does not mutate its input.
@@ -74,14 +75,14 @@ A note event is not a waveform. An instrument model is not a room. A room-pressu
 ## Next implementation sequence
 
 1. Grow source authoring from reusable instrument spectra toward explicitly modeled excitation and performance variation; keep note/render requests separate from instrument identity and avoid a global preset registry until persistence/versioning has an owner.
-3. Grow the fixed offline pipeline only where processor input/output semantics, metadata invariants, and failure attribution remain explicit; introduce editable graph semantics only with a separately tested graph model.
-4. Expand filter response/phase characterization and add processor-specific response tests. The current low-pass, high-pass, band-pass, and notch biquads are a tested starter set, not a complete filter suite.
-5. Add canonical signal metadata and additional encoded artifact boundaries (sample format, channel layout, sample rate, frame count, digest); keep creator revision ownership in CreatorNetwork.
-6. Add recording/capture contracts separately from device-specific host adapters.
-7. Add data-driven venue profiles and measurement references; verify source, license, attribution, and redistribution rights before including external datasets.
-8. Integrate with Physics through explicit source/receiver/propagation contracts; do not reimplement physical calculations.
-9. Expose parameters in a real studio UI only after the controls invoke the tested core.
-10. Extend the existing CreatorNetwork integration proof from its test-only host policy to a separately reviewed trusted-host authentication/authorization contract; keep publication and creator revision ownership in CreatorNetwork.
+2. Grow the fixed offline pipeline only where processor input/output semantics, metadata invariants, and failure attribution remain explicit; introduce editable graph semantics only with a separately tested graph model.
+3. Expand filter response/phase characterization and add processor-specific response tests. The current low-pass, high-pass, band-pass, and notch biquads are a tested starter set, not a complete filter suite.
+4. Add canonical signal metadata and additional encoded artifact boundaries (sample format, channel layout, sample rate, frame count, digest); keep creator revision ownership in CreatorNetwork.
+5. Add recording/capture contracts separately from device-specific host adapters.
+6. Add data-driven venue profiles and measurement references; verify source, license, attribution, and redistribution rights before including external datasets.
+7. Integrate with Physics through explicit source/receiver/propagation contracts; do not reimplement physical calculations.
+8. Expose parameters in a real studio UI only after the controls invoke the tested core.
+9. Extend the existing CreatorNetwork integration proof from its test-only host policy to a separately reviewed trusted-host authentication/authorization contract; keep publication and creator revision ownership in CreatorNetwork.
 
 ## Verification and evidence rules
 
