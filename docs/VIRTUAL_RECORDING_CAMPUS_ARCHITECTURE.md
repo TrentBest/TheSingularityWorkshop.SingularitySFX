@@ -41,6 +41,22 @@ The signature demonstration is a public-domain Bach work performed by a simulate
 
 The source-generation stage is itself a simulation domain, not merely a choice of timbre. Its causal chain is performer intent/gestures → instrument-specific controls and excitation → instrument vibration/response → radiated source signal → spatial propagation to each receiver. Experiences owns score, phrase, ensemble and authored performance intent; host interaction layers may capture device gestures; SFX consumes a calibrated, versioned control stream and owns the instrument/source response; Physics owns source-to-receiver physical propagation. A pluck, bow, drum strike, reed or lip excitation must have family-specific parameter semantics rather than being flattened into generic loudness/pitch controls. The detailed model, first-family proving sequence, contracts and acceptance tests are in [Instrument performance and acoustic source models](INSTRUMENT_PERFORMANCE_MODEL.md). A first deterministic ideal-string modal pluck approximation is now implemented in `SingularitySFX.Core.Synthesis.PluckedStringRenderer`. It consumes scalar pluck position/displacement plus speaking length, tension, linear density and decay parameters; its output is dimensionless relative displacement, not calibrated acoustic pressure or radiated sound. It is not a time-stamped gesture stream, full instrument solver, or gesture-capture implementation. See [Instrument performance and acoustic source models](INSTRUMENT_PERFORMANCE_MODEL.md) for the exact scope and validation limits.
 
+## Embodied performance and the one-person-band proving ground
+
+The target visitor should be able to inhabit the performer role rather than watch a flat demonstration. In a future Workshop-owned first-person scene, a translucent coach/ghost can demonstrate hand placements, foot-operated controls, body posture, and timing. On MyVR, head pose may contribute to performer intent (for example, a deliberate horn cue); hands and feet may come from supported tracked controllers or other explicitly authorized host inputs. The coach should support mirror/follow, slow practice, optional overlays, calibration, accessibility remapping, and free performance. It must never silently overwrite the player's movement or confuse suggested motion with captured motion.
+
+The data path is deliberately split:
+
+1. Host / MyVR captures device pose and input under explicit permissions and lifecycle.
+2. A calibration/mapping layer converts raw device coordinates and buttons into instrument-specific semantic controls. Device units and coordinate frames stop at this boundary.
+3. Experiences owns the score, arrangement, parts, tempo, cues, rehearsal plan, and performance intent.
+4. SingularitySFX consumes a versioned `PerformanceControlStream` and owns the instrument response/source signal.
+5. Physics owns physical performer/instrument/world geometry and validated source-to-receiver propagation.
+6. Renderer/Visualize present the embodied coach, instrument response, and evidence without duplicating domain state.
+7. CreatorNetwork owns the creator's project, revisions, rights/provenance, recorded artifacts, and publication workflow.
+
+This first control-stream contract is implemented, but the MyVR capture adapter, ghost coach, calibration/mapping UI, control interpolation, full instrument solvers, spatial audio, recording, and live audience are not. Future recorded video, shareable takes, ticketed virtual performances, and audience participation are product directions—not present capabilities. A live event must add explicit host scheduling/streaming, audience permissions, moderation, rights, and failure handling rather than pretending the offline renderer is a live show.
+
 ## The recording session as a composed artifact
 
 A future session should be a reproducible, versioned composition of independently owned records:
