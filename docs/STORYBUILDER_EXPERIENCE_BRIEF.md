@@ -34,6 +34,14 @@
 - **Media sources and rights/provenance:** Use original generated test signals or Workshop-owned recordings. External samples and impulse responses require source, license, attribution, and redistribution review.
 - **Autoplay audio:** Off. A preview may start only after an explicit visitor gesture.
 
+## Long-range experience direction — Virtual Recording Campus
+
+The Signal Foundry is the first station, not the whole destination. The intended larger experience is a **Virtual Recording Campus** where visitors can enter a dry reference room, recording booth, scoring stage, chamber room, or evidence-backed venue; assemble a simulated ensemble; perform a score; place microphones/listeners; and compare the same reproducible performance across spaces.
+
+The signature future demonstration is a simulated orchestra performing a provenance-recorded public-domain Bach passage, with independent stems and A/B takes through a dry booth and a rights-cleared measured venue response. Score, ensemble, instruments, performance, venue, microphone rig, and take remain separate records. Experiences owns score and performance intent; SingularitySFX owns source/instrument rendering and recording artifacts; Physics owns validated propagation; hosts own devices; StoryBuilder owns narrative canon.
+
+Architecture and fidelity gates: [Virtual Recording Campus architecture](VIRTUAL_RECORDING_CAMPUS_ARCHITECTURE.md). Delivery tracker: [issue #5](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/issues/5). This is proposed direction only; no full orchestra, score renderer, venue simulator, multichannel recorder, or device output is currently claimed.
+
 ## Navigation model
 
 - [ ] FPS / first-person — candidate future manifestation using the Workshop rendering/visualization stack; not implemented.
