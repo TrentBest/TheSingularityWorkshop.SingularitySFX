@@ -13,7 +13,14 @@ The first executable contract slice now exists in `SingularitySFX.Core.Acoustics
 - `AcousticMicrophone` and `AcousticMicrophoneRig` describe finite receiver placement, orientation, model/pattern, calibration reference, and unique output channels.
 - `RecordingSessionManifest` pins score/performance/source-model revisions, venue, rig, sample rate/layout, and deterministic seed while snapshotting source revision maps.
 
-The tests use generated synthetic metadata/receiver positions only. They do not embed or claim a real venue measurement. These contracts are metadata and validation foundations; they do **not** yet synthesize an orchestra, convolve room responses, simulate venue propagation, capture physical devices, or render multichannel takes.
+A first signal-level acoustic slice now supplements those metadata contracts:
+
+- `AcousticImpulseResponse` snapshots a bounded mono float32 response kernel, validates its sample rate and finite samples, and exposes it read-only.
+- `OfflineConvolutionRenderer` applies a mono finite-impulse-response kernel to a mono `RenderedSignal`, requires matching sample rates, preserves sample alignment, and emits the full N + M − 1 tail.
+- The renderer deliberately performs no normalization, resampling, channel routing, or geometry/propagation calculation. It is a deterministic response-application primitive, not a room solver.
+- Tests use generated synthetic signals and response kernels to prove unit-impulse identity, delay/tail behavior, sample-rate rejection, and defensive snapshots. No external venue measurements are embedded.
+
+This is still not a multichannel response renderer, a measured venue profile, a venue propagation solver, an orchestra, physical device capture, or a recording engine.
 
 ## Product vision
 
