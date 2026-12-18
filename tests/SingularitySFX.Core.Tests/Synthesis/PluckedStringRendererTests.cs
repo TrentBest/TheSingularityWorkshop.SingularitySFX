@@ -32,7 +32,7 @@ public sealed class PluckedStringRendererTests
         var low = renderer.Render(Create(tension: 70));
         var high = renderer.Render(Create(tension: 280));
 
-        Assert.NotEqual(low.Samples, high.Samples);
+        Assert.False(low.Samples.Span.SequenceEqual(high.Samples.Span));
         Assert.True(Rms(high.Samples.Span) > 0);
     }
 
@@ -43,7 +43,7 @@ public sealed class PluckedStringRendererTests
         var nearEnd = renderer.Render(Create(pluck: 0.1));
         var center = renderer.Render(Create(pluck: 0.5));
 
-        Assert.NotEqual(nearEnd.Samples, center.Samples);
+        Assert.False(nearEnd.Samples.Span.SequenceEqual(center.Samples.Span));
     }
 
     [Fact]
