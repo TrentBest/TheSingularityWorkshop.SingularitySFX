@@ -1,6 +1,6 @@
 # SingularitySFX — Repository Experience Brief
 
-> Owner-maintained handoff for StoryBuilder coordination. This brief describes a proposed Signal Foundry experience and the verified offline sound domain; it does not claim a Pages site, live audio device, or canonical StoryBuilder destination exists.
+> Owner-maintained handoff for StoryBuilder coordination. This brief describes the repository-owned static Signal Foundry preview and the verified offline sound domain; it does not claim a live audio device or canonical StoryBuilder destination exists.
 
 ## Identity
 
