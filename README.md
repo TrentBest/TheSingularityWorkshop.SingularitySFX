@@ -102,3 +102,10 @@ A note event is not a waveform. An instrument model is not a room. A room-pressu
 - [Experiences](https://github.com/TrentBest/TheSingularityWorkshop.Experiences)
 - [Physics](https://github.com/TrentBest/TheSingularityWorkshop.Physics)
 - [StoryBuilder](https://github.com/TrentBest/StoryBuilder)
+
+
+## Signal Foundry Pages preview
+
+A repository-owned static visitor experience now lives in `site/`. It introduces the Signal Foundry as a specialist sound laboratory and includes an accessible stage inspector for source generation, amplitude/modulation, filtering, ordered offline processing, and artifact encoding. The waveform artwork is explicitly illustrative; the inspector is explanatory and does not invoke the core, generate an audio artifact, play audio, or claim device output.
+
+`.github/workflows/pages.yml` validates local routes, assets, and fragments, configures Pages metadata, and uploads a `github-pages` artifact. It intentionally defines **no deployment job**. The artifact workflow is a build/validation gate only; public deployment remains subject to owner and CiAi approval.
