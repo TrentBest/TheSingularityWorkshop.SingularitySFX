@@ -34,6 +34,14 @@ A gesture is not assumed to map linearly to loudness or pitch. The mapping is in
 
 **Implemented today:** the plucked-string request accepts a single bounded pluck position, displacement, and output-amplitude value for an offline render. It is not yet an ordered gesture/control stream and does not model a player's continuous motion.
 
+### Control-stream contract — first executable boundary
+
+`PerformanceControlStream` is now an immutable, versioned SFX contract for one instrument identity/revision. It declares sample rate, total frame count, and an ordered snapshot of `PerformanceControlEvent` values. Each event has a sample-frame offset, monotonically increasing sequence number, named instrument control, finite value, and explicit unit. Events may share a frame; sequence numbers define their deterministic order. Events outside the stream window, non-monotonic frame positions, duplicate/decreasing sequence numbers, invalid identities, and non-finite values are rejected.
+
+The timebase is sample frames, not wall-clock time. This makes a control stream reproducible against a render request and prevents device-clock drift from silently becoming musical timing. A future adapter must explicitly map host time to the render timebase and record its calibration/version.
+
+**Boundary rule:** raw MyVR pose, hand/foot tracking, camera landmarks, button states, and controller axes do not enter this contract. Host/interaction code owns capture and device permissions; a calibrated mapping layer turns them into named instrument semantics; Experiences owns the authored performance intent; SFX consumes the normalized stream. The contract does not yet interpolate between events, render from the stream, capture gestures, or implement a coach/ghost performer.
+
 ### 2. Instrument excitation
 
 The control stream drives the physical mechanism that excites the instrument. This is where the mathematical model becomes instrument-specific:
