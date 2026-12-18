@@ -38,7 +38,7 @@
 
 - [ ] FPS / first-person — candidate future manifestation using the Workshop rendering/visualization stack; not implemented.
 - [x] Domain-specific controls — intended future sound-studio controls for source parameters, envelope, modulation, filters, and artifact inspection.
-- [ ] Static / guided authoring journey — may be used as an accessible fallback, but is not yet built.
+- [x] Static / guided domain tour — implemented as the accessible `site/` preview; it is an explanatory stage inspector, not a live authoring tool.
 
 Do not add a third-party 3D framework or claim a live studio UI. The future spatial presentation must consume the Workshop's owned rendering/visualization capabilities when those integrations are available and verified.
 
