@@ -37,6 +37,10 @@ A single performance should be portable between spaces:
 
 The signature demonstration is a public-domain Bach work performed by a simulated orchestra, captured from multiple microphone/listener positions, and auditioned or inspected across different acoustic spaces. Bach is an example score, not a baked-in renderer preset. The score/performance, instrument models, venue, microphone rig, render settings, and resulting takes must remain independently replaceable.
 
+## Performer-driven instrument source model
+
+The source-generation stage is itself a simulation domain, not merely a choice of timbre. Its causal chain is performer intent/gestures → instrument-specific controls and excitation → instrument vibration/response → radiated source signal → spatial propagation to each receiver. Experiences owns score, phrase, ensemble and authored performance intent; host interaction layers may capture device gestures; SFX consumes a calibrated, versioned control stream and owns the instrument/source response; Physics owns source-to-receiver physical propagation. A pluck, bow, drum strike, reed or lip excitation must have family-specific parameter semantics rather than being flattened into generic loudness/pitch controls. The detailed model, first-family proving sequence, contracts and acceptance tests are in [Instrument performance and acoustic source models](INSTRUMENT_PERFORMANCE_MODEL.md). This is architecture and staged work only; no physical instrument solver or gesture capture is claimed yet.
+
 ## The recording session as a composed artifact
 
 A future session should be a reproducible, versioned composition of independently owned records:
