@@ -106,6 +106,6 @@ A note event is not a waveform. An instrument model is not a room. A room-pressu
 
 ## Signal Foundry Pages preview
 
-A repository-owned static visitor experience now lives in `site/`. It introduces the Signal Foundry as a specialist sound laboratory and includes an accessible stage inspector for source generation, amplitude/modulation, filtering, ordered offline processing, and artifact encoding. The waveform artwork is explicitly illustrative; the inspector is explanatory and does not invoke the core, generate an audio artifact, play audio, or claim device output.
+A repository-owned static visitor experience now lives in `site/`. It introduces the Signal Foundry as a specialist sound laboratory and includes an accessible stage inspector and a visitor-initiated browser reference renderer. The reference station mirrors the seven-stage signal-chain semantics to produce a downloadable mono PCM16 WAV and SHA-256 digest, with explicit sample-rate/frame/byte metadata. It is browser-side reference code—not the .NET assembly, not byte-parity proof, and not audio playback. The waveform artwork remains explicitly illustrative.
 
-`.github/workflows/pages.yml` validates local routes, assets, and fragments, configures Pages metadata, and uploads a `github-pages` artifact. It intentionally defines **no deployment job**. The artifact workflow is a build/validation gate only; public deployment remains subject to owner and CiAi approval.
+`.github/workflows/pages.yml` checks JavaScript syntax, validates local routes/assets/fragments, configures Pages metadata, and uploads a `github-pages` artifact. It intentionally defines **no deployment job**. The artifact workflow is a build/validation gate only; public deployment remains subject to owner and CiAi approval.
