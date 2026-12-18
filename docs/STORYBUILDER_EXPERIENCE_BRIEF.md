@@ -14,7 +14,7 @@
 
 ## Opening cinematic
 
-**Premise:** The intended cinematic visitor journey is a quiet acoustic foundry: a source tone appears as a waveform; envelope, gain, modulation, and filter stages illuminate in sequence; the result becomes an inspectable PCM16 WAV artifact with a content digest. A second view reveals that physical propagation, device output, and creator publication belong to other specialist domains. The current static preview introduces the place and offers a selectable, source-grounded stage inspector; it is not yet the cinematic or a live signal-chain execution.
+**Premise:** The intended cinematic visitor journey is a quiet acoustic foundry: a source tone appears as a waveform; envelope, gain, modulation, and filter stages illuminate in sequence; the result becomes an inspectable PCM16 WAV artifact with a content digest. A second view reveals that physical propagation, device output, and creator publication belong to other specialist domains. The current static preview introduces the place and offers a selectable, source-grounded stage inspector plus a visitor-initiated browser reference render that emits a local PCM16 WAV and SHA-256 digest. The browser render mirrors declared stage equations but does not invoke the .NET core or claim cross-runtime byte parity; it is not yet the cinematic or a live device output.
 
 **Target duration:** 20–45 seconds for a future authored opening.
 
@@ -121,7 +121,7 @@ The offline signal-processing slice now includes `SignalProcessorPipeline`: a fi
 ## Pages preview status
 
 - **Repository artifact:** `site/index.html` plus `site/assets/signal-foundry.css` and `site/assets/signal-foundry.js` provide a responsive static Signal Foundry preview with accessible stage selection and explicit implementation boundaries.
-- **What is interactive:** visitors select one of five signal-chain stages to inspect its purpose, implementation status, owning domain, and limitations. This is an explanatory projection; it does not call the .NET core or produce/play audio.
+- **What is interactive:** visitors select one of five signal-chain stages to inspect its purpose, implementation status, owning domain, and limitations. This includes an explanatory stage inspector and a browser-side reference renderer that produces a downloadable PCM16 WAV plus SHA-256 digest after an explicit click. It does not invoke the .NET core, claim byte-identical output, or play audio.
 - **Validation:** `scripts/validate_pages.py` checks local routes, assets, and HTML fragments. `.github/workflows/pages.yml` validates and uploads the Pages artifact only; it deliberately has no deployment job.
 - **StoryBuilder canon:** Signal Foundry is proposed as a distinct specialist destination, not a room inside Creator Exchange. Canonical place/destination, route, scene/beat, map placement, and return passage remain pending StoryBuilder assignment. Do not mint parallel narrative IDs here.
 - **Build provenance:** each Pages artifact, CI, and Sith Policy run records the exact source revision in GitHub Actions. Consult the linked run before making a current-pass claim; no public deployment is implied.
