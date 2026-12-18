@@ -9,12 +9,12 @@
 - **Purpose in one sentence:** SingularitySFX is the Workshop's sound foundry: it owns sound-source authoring, offline synthesis, deterministic DSP/signal processing, encoding, and specialist output artifacts.
 - **Intended visitor:** Sound designers, creators, simulation authors, and Workshop builders who need inspectable and repeatable sound capabilities.
 - **What the visitor should understand after the opening:** A sound is produced through explicit source and processing stages; each stage has parameters, constraints, tests, and an owner.
-- **Primary destination / Pages URL:** Proposed Signal Foundry room inside the Creator Exchange; no SingularitySFX Pages workflow or public route currently exists.
+- **Primary destination / Pages URL:** Proposed distinct Signal Foundry destination; canonical StoryBuilder destination/place/route/scene/beat IDs and public URL are pending. A repository-owned static preview now exists in `site/`; its artifact workflow does not deploy.
 - **Return path to the Workshop:** Pending StoryBuilder canonical destination and return-passage assignment.
 
 ## Opening cinematic
 
-**Premise:** The visitor enters a quiet acoustic workshop. A source tone appears as a waveform; envelope, gain, modulation, and filter stages illuminate in sequence; the result becomes an inspectable PCM16 WAV artifact with a content digest. A second view reveals that physical propagation, device output, and creator publication belong to other specialist domains.
+**Premise:** The intended cinematic visitor journey is a quiet acoustic foundry: a source tone appears as a waveform; envelope, gain, modulation, and filter stages illuminate in sequence; the result becomes an inspectable PCM16 WAV artifact with a content digest. A second view reveals that physical propagation, device output, and creator publication belong to other specialist domains. The current static preview introduces the place and offers a selectable, source-grounded stage inspector; it is not yet the cinematic or a live signal-chain execution.
 
 **Target duration:** 20–45 seconds for a future authored opening.
 
@@ -116,3 +116,12 @@ The offline signal-processing slice now includes `SignalProcessorPipeline`: a fi
 ## Linear swept-sine excitation — 2026-12-17
 
 `SweptSineRenderer` adds an offline mono linear-frequency sweep with explicit start and end frequencies, duration, amplitude, and initial phase. Its phase is calculated by integrating the linearly changing instantaneous frequency, so ascending and descending sweeps share one defined model. Both frequency endpoints must be finite, positive, and strictly below Nyquist; duration and amplitude use the bounded source contracts. The renderer creates an excitation signal only: it does not measure a response, identify a system, infer a room model, or claim acoustic validation. Focused tests cover frame metadata, amplitude bounds, deterministic repeatability, ascending/descending sweeps, silence, and invalid requests. Exact-head .NET 10 CI run `50198441682` and Sith Policy run `50198441750` both passed at source revision `505099a5a86d8dca8eab03ba45508cb36d1d057b899769d7d6996f54714c4235`.
+
+
+## Pages preview status
+
+- **Repository artifact:** `site/index.html` plus `site/assets/signal-foundry.css` and `site/assets/signal-foundry.js` provide a responsive static Signal Foundry preview with accessible stage selection and explicit implementation boundaries.
+- **What is interactive:** visitors select one of five signal-chain stages to inspect its purpose, implementation status, owning domain, and limitations. This is an explanatory projection; it does not call the .NET core or produce/play audio.
+- **Validation:** `scripts/validate_pages.py` checks local routes, assets, and HTML fragments. `.github/workflows/pages.yml` validates and uploads the Pages artifact only; it deliberately has no deployment job.
+- **StoryBuilder canon:** Signal Foundry is proposed as a distinct specialist destination, not a room inside Creator Exchange. Canonical place/destination, route, scene/beat, map placement, and return passage remain pending StoryBuilder assignment. Do not mint parallel narrative IDs here.
+- **Exact revision:** update this line with the passing Pages/CI/Sith workflow source SHA after the current run completes; no public deployment is implied.
