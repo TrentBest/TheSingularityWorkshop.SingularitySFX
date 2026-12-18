@@ -54,7 +54,7 @@ Do not add a third-party 3D framework or claim a live studio UI. The future spat
 | Linear ADSR, gain, and tremolo processing | Live | `src/SingularitySFX.Core/Synthesis` | Focused processor tests | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
 | Low-pass, high-pass, band-pass, and notch biquad filtering | Live | `src/SingularitySFX.Core/Synthesis` | Focused frequency-response, determinism, immutability, and validation tests | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
 | Mono PCM16 RIFF/WAVE encoding and SHA-256 content digest | Live | `src/SingularitySFX.Core/Encoding/Pcm16WaveEncoder.cs` | Encoder tests cover headers, quantization, and stable digest | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
-| CreatorNetwork records finalized WAV bytes in an immutable project revision and independently verifies read-back | Live in automated local integration test | CreatorNetwork integration test pinned to this source revision | CreatorNetwork exact-head CI is running; do not claim integration validation until its run passes | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
+| CreatorNetwork records finalized WAV bytes in an immutable project revision and independently verifies read-back | Live in automated local integration test | CreatorNetwork integration test currently targets the verified SFX source pin `0815610c272538e10a158c0378c426eb17bb0c13f18ad4775a816cff54af32e1` and composes seven named processors through `SignalProcessorPipeline` | CreatorNetwork CI is being updated and must pass before the refreshed integration claim is verified | `0815610c272538e10a158c0378c426eb17bb0c13f18ad4775a816cff54af32e1` |
 | Recording, real-time playback/scheduling, multichannel processing, room-acoustics simulation, or device adapters | Not implemented | — | No implementation/test evidence | — |
 
 ## Visual and audio ownership
@@ -70,8 +70,8 @@ Do not add a third-party 3D framework or claim a live studio UI. The future spat
 
 - **Build status source:** [SingularitySFX CI](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/workflows/ci.yml)
 - **Test status source:** [SingularitySFX CI](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/workflows/ci.yml)
-- **Pages artifact / workflow evidence:** None yet; this repository currently has no Pages workflow or site.
-- **Known limitations:** Offline mono float32 only; sine, additive harmonic, and seeded uniform-noise sources with reusable pitch-independent harmonic spectra; bounded envelope/gain/tremolo and four biquad filter types; mono PCM16 output. No general synthesis graph, sample recording, real-time scheduling, playback device adapter, multichannel format, validated venue/room acoustic model, or production authorization.
+- **Pages artifact / workflow evidence:** [Pages Artifact workflow](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/workflows/pages.yml) validates and uploads the static `site/` artifact only. Its latest exact-head run is [#50223135849](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/50223135849); verify its final result before claiming success. No deploy job is defined.
+- **Known limitations:** Offline mono float32 only; sine, additive harmonic, and seeded uniform-noise sources with reusable pitch-independent harmonic spectra; bounded envelope/gain/tremolo and four biquad filter types; an immutable ordered offline `SignalProcessorPipeline`; mono PCM16 output. No editable/general synthesis graph, sample recording, real-time scheduling, playback device adapter, multichannel format, validated venue/room acoustic model, or production authorization.
 - **Next meaningful action for the visitor:** Inspect a reproducible offline signal chain and compare source parameters, processor behavior, and final artifact digest.
 - **Related repository handoffs and why they matter:** CreatorNetwork owns project revisions and publication; Physics owns physical propagation; Experiences owns performance intent; StoryBuilder owns shared narrative continuity and destination placement.
 
@@ -85,12 +85,12 @@ Do not add a third-party 3D framework or claim a live studio UI. The future spat
 - [x] Status and source evidence are linked.
 - [x] Live, simulated, illustrative, and planned capabilities are distinguished in this brief.
 - [ ] Return-to-Workshop path works.
-- [x] Owning repository build and tests pass at exact source revision `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df`.
+- [x] Owning repository .NET 10 CI and Sith Policy passed at exact source revision `0815610c272538e10a158c0378c426eb17bb0c13f18ad4775a816cff54af32e1`; the Pages workflow's SHA-256 checkout fix is in subsequent commit `0d47c7367c092b6294e1dd5f4ad3cbb7752ea7e899348a35dfa33d1b40281579` and requires its own run.
 
 **Reviewed by repository owner:** Pending
 **Review date (UTC):** Pending
-**Source revision:** `505099a5a86d8dca8eab03ba45508cb36d1d057b899769d7d6996f54714c4235` — swept-sine source, tests, README, and experience-brief update; exact-head .NET 10 CI run `50198441682` and Sith Policy run `50198441750` both passed.
-**Outstanding decisions:** StoryBuilder canonical destination/route/scene/beat/map/return IDs; Pages workflow and experience implementation; source/instrument expansion; general processing graph; recording/device adapters; channel layouts; acoustic-space model and licensed measurement data.
+**Latest source checkpoint:** `0d47c7367c092b6294e1dd5f4ad3cbb7752ea7e899348a35dfa33d1b40281579` — Pages workflow now initializes Git's SHA-256 object format before checkout; Pages/CI results for this exact head are pending.
+**Outstanding decisions:** StoryBuilder canonical destination/route/scene/beat/map/return IDs; cinematic/immersive experience and return path; source/instrument expansion; general processing graph; recording/device adapters; channel layouts; acoustic-space model and licensed measurement data.
 
 
 ## New composition primitive — 2026-12-17
