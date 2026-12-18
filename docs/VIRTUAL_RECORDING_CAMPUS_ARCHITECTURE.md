@@ -2,6 +2,19 @@
 
 > Status: architectural direction and staged implementation contract. This document does not claim that venue simulation, orchestral performance, multichannel rendering, recording, or real-time playback is implemented.
 
+## Implementation status — Phase A contract slice
+
+The first executable contract slice now exists in `SingularitySFX.Core.Acoustics`:
+
+- `AcousticFidelity` makes measured, calibrated, physics-model, and illustrative claims explicit.
+- `AcousticCoordinateFrame` and `AcousticPosition` establish metre-based coordinates and declared axis/handedness conventions.
+- `AcousticDataProvenance` and `AcousticMeasurementSet` carry source/version, license, attribution, permissions, measurement format/method, checksum, and receiver positions.
+- `AcousticVenueProfile` is versioned and refuses a measured venue without measurement evidence; embedded measurement data must explicitly permit redistribution and derivative works.
+- `AcousticMicrophone` and `AcousticMicrophoneRig` describe finite receiver placement, orientation, model/pattern, calibration reference, and unique output channels.
+- `RecordingSessionManifest` pins score/performance/source-model revisions, venue, rig, sample rate/layout, and deterministic seed while snapshotting source revision maps.
+
+The tests use generated synthetic metadata/receiver positions only. They do not embed or claim a real venue measurement. These contracts are metadata and validation foundations; they do **not** yet synthesize an orchestra, convolve room responses, simulate venue propagation, capture physical devices, or render multichannel takes.
+
 ## Product vision
 
 SingularitySFX should grow beyond a tone generator into the Workshop's **Virtual Recording Campus**: a place where a creator can choose a recording environment, assemble a simulated ensemble, perform a score, position microphones and listeners, record the resulting signals, and compare the same performance across rooms.
