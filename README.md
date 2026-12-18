@@ -15,7 +15,7 @@ The domain owns sound-source/instrument models, synthesis and DSP, acoustic-spac
 
 ## Long-range domain direction
 
-The next major domain expansion is the **Virtual Recording Campus**: reusable recording environments, ensemble/performance composition, microphone/receiver rigs, measured venue responses, multichannel takes, and reproducible A/B comparisons. The architecture and staged ownership boundaries are defined in [Virtual Recording Campus architecture](docs/VIRTUAL_RECORDING_CAMPUS_ARCHITECTURE.md). This is a roadmap, not a claim that venue simulation, orchestral rendering, multichannel recording, or device playback is already implemented. Track delivery in [issue #5](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/issues/5).
+The next major domain expansion is the **Virtual Recording Campus**: reusable recording environments, ensemble/performance composition, microphone/receiver rigs, measured venue responses, multichannel takes, and reproducible A/B comparisons. The architecture and staged ownership boundaries are defined in [Virtual Recording Campus architecture](docs/VIRTUAL_RECORDING_CAMPUS_ARCHITECTURE.md). The performer-driven instrument chain—gesture/control mapping, physical excitation, instrument response, radiated source and receiver contribution—is specified in [Instrument performance and acoustic source models](docs/INSTRUMENT_PERFORMANCE_MODEL.md); it is a staged design, not a claim that those instrument solvers are already implemented. This is a roadmap, not a claim that venue simulation, orchestral rendering, multichannel recording, or device playback is already implemented. Track delivery in [issue #5](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/issues/5).
 
 ## Current implementation
 
