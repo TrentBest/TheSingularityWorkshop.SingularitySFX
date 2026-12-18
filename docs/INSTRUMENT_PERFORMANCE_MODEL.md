@@ -1,0 +1,108 @@
+# Instrument performance and acoustic source models
+
+> Status: domain design and implementation sequence. This document describes the intended mathematical model boundaries; it does not claim that physical instrument simulation, gesture capture, or a full performer engine is implemented.
+
+## The causal model
+
+A performance is not a waveform, and an instrument is not a sound preset. The sound path is a sequence of separately versioned transformations:
+
+```text
+performer intent and gestures
+        ↓
+instrument control / excitation
+        ↓
+instrument physical response
+        ↓
+radiated acoustic source
+        ↓
+venue propagation and room response
+        ↓
+microphone / listener reception
+        ↓
+recorded channels, stems and mix
+```
+
+Each boundary should be inspectable, deterministic when requested, and independently replaceable.
+
+### 1. Performer intent and gestures
+
+The performer expresses *how* a part is played: onset and release, timing, intensity, articulation, pitch/fingering, bow or pick motion, striking location, breath pressure, embouchure/reed control, pedal state, and expressive variation.
+
+Experiences owns score, phrase, ensemble, performer intent and the authored performance plan. A host or interaction layer may capture physical gestures from a controller, camera, instrument interface or other device. Those inputs are mapped into a versioned, instrument-appropriate control stream. SingularitySFX consumes that stream; it does not own the score editor, gesture device, or visitor interaction lifecycle.
+
+A gesture is not assumed to map linearly to loudness or pitch. The mapping is instrument- and technique-specific, bounded, documented and testable. Raw device units must not leak into the instrument model without an explicit calibration/mapping boundary.
+
+### 2. Instrument excitation
+
+The control stream drives the physical mechanism that excites the instrument. This is where the mathematical model becomes instrument-specific:
+
+- Plucked strings: contact position, pluck direction, displacement/force, release, string tension, linear density, length, damping and bridge coupling.
+- Bowed strings: bow velocity, normal force, contact point, friction/stick-slip behavior, string tension, damping and instrument-body coupling.
+- Struck membranes and bars: impact position, contact duration, force/velocity, modal frequencies, damping and boundary conditions.
+- Winds: breath/pressure, aperture or reed state, bore geometry, tone-hole state and nonlinear excitation.
+- Brass: lip excitation, mouth pressure, embouchure and bore resonance.
+- Keyboard/percussion mechanisms: key/hammer/striker velocity, contact mechanics, damper/pedal state and resonator response.
+
+These are not interchangeable “instrument presets.” A family shares a solver and parameter semantics; an individual instrument definition supplies its physical parameters and calibration/provenance. A technique is a controlled excitation mode, not a new instrument identity.
+
+### 3. Instrument response and radiated source
+
+The instrument model transforms excitation into vibration and then into a radiated source signal. A string model may begin with damped modes or a validated digital-waveguide approximation; a drum model may begin with membrane modes and impact excitation. More detailed nonlinear/contact/body-coupling models can be introduced where they improve measurable behavior.
+
+The output boundary must say what it represents: e.g. a normalized source waveform at a declared reference point, a pressure-like signal with calibrated units, or an illustrative synthesized signal. Do not call arbitrary float samples “sound pressure” without units and calibration.
+
+Source models should expose meaningful controls and measurable behavior: pitch/partials, attack and decay, sustain/release, transient response, spectral evolution, damping, directivity where supported, and energy bounds. Model revisions, solver version, parameter set, calibration source and deterministic seed belong in render provenance.
+
+### 4. Spatial source placement and venue contribution
+
+Once a source signal exists, its source pose and directivity are supplied with the performance/stage layout. Each source contributes independently to each receiver through the venue/propagation layer. The physical path depends on source position/orientation, receiver position/orientation, geometry, materials, occlusion and the validated solver's supported phenomena.
+
+Physics owns those physical calculations. SingularitySFX applies the returned response to the source signals, maps them to receiver channels, and mixes/encodes the resulting takes. A single measured impulse response is valid only for its declared source/receiver configuration; it is not a room model that can be moved arbitrarily around a volume.
+
+The intended composition for receiver r is conceptually:
+
+```text
+receiver[r] = Σ instrumentSource[i] * propagationResponse[i,r]
+```
+
+The actual operation may be time-varying, multichannel, frequency-dependent or more complex than a static convolution. The equation is a conceptual boundary, not a claim that the current mono FIR renderer already supports it.
+
+## One instrument at a time: the recommended proving sequence
+
+Start with one instrument family and one repeatable technique, then expand without changing the causal interfaces.
+
+1. **Plucked string, first candidate.** Implement a bounded, deterministic string excitation/response model with explicit string parameters and pluck controls. Verify pitch, modal/partial behavior, decay, contact-position spectral changes, energy bounds and repeatability against analytic expectations and documented fixtures.
+2. **Bowed string.** Add bow velocity/force/contact point and a stick-slip excitation model. Validate stable sustained tones, transitions, harmonics and response to bow-control changes.
+3. **Struck membrane.** Add impact location/velocity and damped membrane modes. Validate modal response, decay and spatially varying excitation.
+4. **Winds and brass.** Add pressure-driven reed/lip excitation coupled to bore resonance, with explicit nonlinear solver limits.
+5. **Keyboard and other mechanisms.** Model key/hammer/striker, resonator, damping and pedal state.
+
+This is a proposed engineering order, not a claim about musical priority. It begins with a relatively bounded string model, then increases the complexity of contact and fluid/air coupling. Each family must earn its fidelity label through tests and evidence.
+
+## Required contracts before implementation expands
+
+- **Instrument definition:** stable ID/revision, family, physical parameters, units, coordinate/reference conventions, supported techniques, model fidelity and provenance.
+- **Performance control stream:** ordered, time-stamped, versioned controls with explicit timebase, calibration/mapping identity, deterministic ordering and bounded values. It is consumed from Experiences/host boundaries.
+- **Excitation request:** instrument revision, technique, control stream, sample rate, duration/window, deterministic seed and render settings.
+- **Source result:** samples plus declared signal meaning/units, channel layout, source reference pose/directivity metadata, model/solver revision, warnings, parameter digest and content digest.
+- **Stage/source layout:** source identity, position/orientation, coordinate frame, motion policy and timebase. Stage layout and world geometry are not silently duplicated in SFX.
+- **Receiver response:** source/receiver identity and pose, response format, channel mapping, sample rate, solver/data provenance, fidelity and validation evidence.
+- **Take:** immutable references to the score/performance, instrument/source revisions, stage layout, venue/solver response, receiver rig, mix graph and output artifacts.
+
+## Acceptance tests
+
+Every first-family implementation should prove:
+
+- Same model revision, controls, render settings and seed produce repeatable output under the declared determinism guarantee.
+- Changing one gesture/control changes only the expected instrument behavior and is observable in signal metrics.
+- Changing the instrument physical parameter changes the expected modal/pitch/decay behavior.
+- Invalid, non-finite, out-of-range and unsupported controls fail explicitly rather than silently clipping or inventing behavior.
+- Instrument/source rendering is independent of venue and receiver layout.
+- Changing only venue/receiver response does not mutate the source stem or performance identity.
+- Source pose and receiver pose are passed through explicit coordinate contracts; no implicit unit or axis conversion.
+- Numerical tests compare against analytic/reference behavior, not only snapshots or “sounds plausible” listening checks.
+- Simplified and illustrative models are labeled as such; measured/calibrated claims include evidence and uncertainty.
+
+## Explicit non-claims
+
+The current SFX implementation has reusable harmonic spectra, offline source generators, signal processors, mono FIR response application and acoustic/recording metadata contracts. It does not yet implement performer gesture capture, physical string/bow/membrane/air-column simulation, a general instrument-performance engine, a multichannel spatial source renderer, or a complete volume propagation solver. The next implementation step is a versioned instrument-control/excitation contract followed by one tested instrument-family model—not a fabricated full orchestra.
