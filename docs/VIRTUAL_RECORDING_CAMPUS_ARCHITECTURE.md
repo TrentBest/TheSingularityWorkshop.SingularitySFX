@@ -1,0 +1,161 @@
+# The Virtual Recording Campus — domain architecture
+
+> Status: architectural direction and staged implementation contract. This document does not claim that venue simulation, orchestral performance, multichannel rendering, recording, or real-time playback is implemented.
+
+## Product vision
+
+SingularitySFX should grow beyond a tone generator into the Workshop's **Virtual Recording Campus**: a place where a creator can choose a recording environment, assemble a simulated ensemble, perform a score, position microphones and listeners, record the resulting signals, and compare the same performance across rooms.
+
+A single performance should be portable between spaces:
+
+- a controlled anechoic / dry reference room;
+- a treated recording booth and vocal booth;
+- a scoring stage and orchestral recording room;
+- small recital and chamber rooms;
+- measured, named concert halls;
+- iconic architectural venues whose geometry/material models are explicitly classified as measured, calibrated, modeled, or illustrative.
+
+The signature demonstration is a public-domain Bach work performed by a simulated orchestra, captured from multiple microphone/listener positions, and auditioned or inspected across different acoustic spaces. Bach is an example score, not a baked-in renderer preset. The score/performance, instrument models, venue, microphone rig, render settings, and resulting takes must remain independently replaceable.
+
+## The recording session as a composed artifact
+
+A future session should be a reproducible, versioned composition of independently owned records:
+
+1. **Score / work** — notation or structured musical events, tempo, meter, tuning, articulation, dynamics, and source/edition provenance.
+2. **Performance plan** — ensemble roster, instrument/part assignments, performer models, expressive interpretation, timing, and deterministic variation seeds.
+3. **Instrument / source models** — excitation, harmonic/noise/transient behavior, envelopes, directivity, articulation, register, and model revision.
+4. **Venue profile** — room identity, geometry/material provenance, acoustic measurements, coordinate system, temperature/humidity assumptions where relevant, and fidelity classification.
+5. **Stage layout** — source positions/orientations, risers, audience/occupancy assumptions, reflectors, and stage configuration.
+6. **Microphone / receiver rig** — microphone model/pattern/calibration, capsule positions/orientations, arrays, reference listener positions, and channel mapping.
+7. **Propagation and room response** — direct path, early reflections, late field/reverberation, occlusion, absorption/scattering, and frequency-dependent behavior, with solver ownership explicit.
+8. **Mix / capture plan** — gain staging, preamps as modeled transforms, routing, buses, processing, sample format, sample rate, channel layout, and take boundaries.
+9. **Take / output artifact** — immutable rendered/captured channel data, metadata, provenance, exact input revisions, deterministic seed, warnings, and content digests.
+
+The session is not one opaque preset. Each layer should be inspectable and produce a stable identity/revision so a creator can change the hall without silently changing the orchestra or score.
+
+## Fidelity classes — never blur the evidence
+
+Every venue and acoustic result must carry a declared fidelity class:
+
+- **Measured** — derived from a cited, licensed/redistributable measurement set with measurement method, positions, sample rate, channel format, calibration and known limitations recorded.
+- **Calibrated model** — geometry/material/solver parameters fitted against cited measurements, with residual/error metrics and validation procedure.
+- **Physics model** — generated from explicit geometry/material/solver assumptions but not calibrated to the named real venue.
+- **Illustrative** — visual or teaching representation only; not suitable for acoustic claims or comparative listening.
+
+A famous venue name alone does not make a model of that venue. If the data is unavailable or rights are unclear, show it as an archetype or illustrative reconstruction, not as a measured replica. Keep source URLs, authors, dataset version, license, attribution, redistribution/derivative permissions, and checksums with every external measurement asset. Do not commit third-party RIR/BRIR/audio/scan files until the license and redistribution rights are verified.
+
+## Acoustic architecture and ownership
+
+SingularitySFX owns sound-domain concepts, source/instrument synthesis, signal processing, venue-profile metadata, receiver/microphone semantics, recording/mix contracts, and audio artifact encoding.
+
+Physics owns physical propagation mathematics and validated simulation: source/listener geometry, path lengths, reflection/diffraction/occlusion models, material interactions, and the evidence for solver accuracy. The current Physics acoustic world model is a free-field observation baseline, not a waveform room-acoustics solver. Do not duplicate a second propagation solver in SFX.
+
+The boundary should be a versioned, host-neutral exchange:
+
+- SFX supplies source signals plus source metadata/directivity and requested output/receiver layout.
+- Physics consumes spatial/material/source/receiver descriptions and returns a documented propagation/room-response result or an explicit unsupported result.
+- SFX applies the returned acoustic response to the source signals, mixes receiver channels, and encodes a take.
+- Hosts own live device input/output, permissions, scheduling, streaming, and lifecycle.
+- Experiences owns score, ensemble intent, session composition, and the visitor/creator workflow.
+- StoryBuilder owns narrative canon, place/destination identity, authored scene/beat sequence, and visitor continuity.
+- CreatorNetwork owns creator projects, immutable revisions, rights/provenance declarations, and publication.
+
+A profile may reference Physics-owned geometry or solver artifacts by stable identity and pinned revision; it must not copy or redefine their authoritative data.
+
+## Acoustic methods: staged, measurable, replaceable
+
+Do not jump directly from generic reverb presets to claims of volumetric venue simulation. Establish testable layers:
+
+1. **Reference response processing:** convolve mono/stereo/multichannel source material with legally usable measured impulse responses. Verify impulse alignment, tail handling, normalization policy, sample-rate conversion, channel mapping, and deterministic output.
+2. **Direct + early response:** separate direct arrival and early reflections with explicit path/time/gain metadata. Validate against reference impulse responses.
+3. **Late-field behavior:** implement a replaceable late-reverberation model only with measurable decay/energy behavior (e.g., frequency-band decay and clarity metrics) and explicit parameter semantics.
+4. **Spatial receiver layouts:** support defined microphone/listener positions and channel formats; distinguish binaural/BRIR rendering from generic stereo.
+5. **Geometry/material propagation:** integrate Physics-owned calculations when its solver supports the required acoustic phenomena. Record solver revision and error/validation evidence.
+6. **Hybrid venue reconstruction:** combine measured responses with validated geometry/solver interpolation only when the calibration procedure and uncertainty are explicit.
+
+A single impulse response is position-specific. It is not a complete room model and cannot justify arbitrary source movement or arbitrary microphone relocation. Interpolation between measured positions requires its own validation.
+
+## Recording environments to build toward
+
+| Environment | Purpose | Minimum credible evidence |
+|---|---|---|
+| Anechoic / dry reference | Isolate source and instrument behavior | Declared near-dry response or sourced measurement; noise floor and bandwidth caveats |
+| Recording / vocal booth | Close-mic detail and controlled reflections | Dimensions/material assumptions or measured response; microphone placement reference |
+| Scoring stage | Ensemble balance and orchestral capture | Stage geometry, source layout, receiver rig, measured or calibrated response |
+| Chamber / recital room | Small-ensemble intimacy | Position-dependent response data and decay/clarity metrics |
+| Famous concert hall | Compare recognizable venue acoustics | Rights-cleared measured data or calibrated model; otherwise label as archetype/illustration |
+| Outdoor / amphitheatre | Long paths and environmental reflections | Weather/ground/terrain assumptions and Physics-owned propagation evidence |
+
+## The orchestral performance path
+
+The Bach demonstration should be assembled from the same reusable contracts as any other performance:
+
+- A public-domain composition/edition is represented as a score or event sequence with provenance. A public-domain composition does not automatically make every modern edition, engraving, MIDI arrangement, or recording public domain.
+- The ensemble maps score parts to instrument definitions and performer models. Initial implementation may use explicitly labeled synthesized timbres; it must not imply sample-library realism.
+- Each part produces an independently inspectable source stem with note/event provenance.
+- The performance engine resolves timing, articulation, dynamics, expression, and deterministic variation from explicit inputs.
+- The stage layout positions sources and receivers.
+- Venue/Physics response is applied to the stems or grouped sources with a documented mix policy.
+- Microphone arrays produce separate channels/stems; mixdown is a derived artifact, not the only retained result.
+- The same score/performance can be re-rendered into the booth, scoring stage, and measured hall with comparable loudness and controlled render settings.
+
+Keep score authoring and performance intent in Experiences; SingularitySFX implements the signal/instrument rendering contracts it consumes. This avoids a second score-authoring system.
+
+## Proposed implementation sequence
+
+### Phase A — contracts and provenance
+- Versioned venue, room geometry reference, measurement-set, receiver/microphone rig, and recording-session metadata contracts.
+- Units, coordinate handedness/origin/axes, orientation convention, channel ordering, sample-rate policy, and timebase.
+- Fidelity classes and license/provenance validation.
+- A small test fixture with synthetic impulse responses created in-repo; no external audio assets needed.
+- Tests for validation, stable serialization, immutability, references, and unsupported/incomplete venue claims.
+
+### Phase B — measured-response rendering
+- Select 2–3 legally redistributable public measurement datasets only after license review.
+- Implement offline convolution and multi-channel response handling with reference tests.
+- Provide a dry reference booth plus one measured venue profile, clearly labeling exact response positions and dataset provenance.
+- Compare impulse, frequency response, energy decay, and channel mapping against known fixtures.
+
+### Phase C — instrument and performance breadth
+- Add instrument families through reusable, versioned source models (strings, winds, brass, percussion, keyboard), not one-off hard-coded notes.
+- Add note/event scheduling as an offline performance renderer with deterministic timing and articulation.
+- Render independent stems and preserve part/event provenance.
+- Consume score/ensemble/performance plans from Experiences through a versioned contract.
+
+### Phase D — microphone rigs, multichannel and recording
+- Add immutable microphone/receiver definitions, calibration references, polar patterns, placement and channel maps.
+- Add multichannel rendered signal representation, mix buses, routing and explicit encoding formats.
+- Add take manifests and artifact digests; retain stems and derived mixes.
+- Keep device capture and real-time monitoring in host adapters.
+
+### Phase E — spatial venue simulation
+- Integrate Physics-owned propagation as its solver matures.
+- Add calibrated venue models, position interpolation, hybrid measured/modelled response, and uncertainty reporting.
+- Build the Workshop-owned Visualize/Renderer/Physics spatial recording campus when those providers can support the required scene and instrument controls; do not introduce a third-party production 3D engine.
+
+## First concrete vertical slice
+
+The first substantial proof should be:
+
+1. A source-generated, deterministic small ensemble playing a short public-domain Bach passage from a provenance-recorded score/event fixture.
+2. Independent stems for each part.
+3. One dry/booth reference environment and one venue response sourced from a verified, redistributable measurement dataset (or a clearly labeled synthetic fixture until that dataset is cleared).
+4. Two receiver positions or a small microphone rig with explicit channel semantics.
+5. A/B render of the same performance through both environments, with sample rate, frame count, channel layout, peak/RMS, decay/energy metrics, and SHA-256 digest.
+6. Automated tests that compare against known signal/impulse fixtures and prove that changing only the venue leaves score/performance/source identities unchanged.
+7. A visitor-facing scene that lets people select the environment, inspect the orchestra/receiver placement, and compare the resulting take without claiming unsupported live playback.
+
+This vertical slice should be compelling because it is reproducible and inspectable, not because it fakes a famous hall.
+
+## Open research / implementation gates
+
+- Which public venue measurement sets explicitly permit redistribution and derivative processing?
+- What is the minimum useful response format for the first measured profile: mono RIR, stereo RIR, multichannel RIR, BRIR, or Ambisonic?
+- Which Physics-owned propagation outputs can be consumed today, and what additional solver validation is required?
+- What is the versioned contract between Experiences score/performance plans and SFX note/event rendering?
+- Which microphone polar-pattern and calibration data can be used with clear provenance?
+- What sample formats/channel layouts should be first-class before the recorder and mix graph expand?
+
+## Explicit non-claims
+
+Until independently implemented and tested, this repository does not claim a live DAW, real-time recording/playback, production device adapter, full orchestra renderer, score engraving/notation editor, measured replica of a named venue, validated waveform room-acoustics solver, binaural renderer, or deployed immersive campus.
