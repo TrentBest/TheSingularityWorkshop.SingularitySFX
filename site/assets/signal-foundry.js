@@ -142,16 +142,19 @@ async function renderReferenceSignal() {
   const digest=[...new Uint8Array(digestBytes)].map(x=>x.toString(16).padStart(2,"0")).join("");
   return {blob:new Blob([bytes],{type:"audio/wav"}),digest,frames,bytes:bytes.byteLength,sampleRate};
 }
+let previousWaveUrl=null;
 const renderButton=document.querySelector("#render-signal");
 if(renderButton) {
   renderButton.addEventListener("click",async()=>{
     const status=document.querySelector("#render-status");
     const link=document.querySelector("#download-wave");
-    renderButton.disabled=true; link.hidden=true; status.textContent="Rendering the seven-stage offline reference chain…";
+    renderButton.disabled=true; link.hidden=true;
+    if(previousWaveUrl) URL.revokeObjectURL(previousWaveUrl);
+    status.textContent="Rendering the seven-stage offline reference chain…";
     try {
       const result=await renderReferenceSignal();
-      const url=URL.createObjectURL(result.blob);
-      link.href=url; link.hidden=false;
+      previousWaveUrl=URL.createObjectURL(result.blob);
+      link.href=previousWaveUrl; link.hidden=false;
       document.querySelector("#render-format").textContent="Mono PCM16 WAV";
       document.querySelector("#render-rate").textContent=result.sampleRate.toLocaleString()+" Hz";
       document.querySelector("#render-frames").textContent=result.frames.toLocaleString();
