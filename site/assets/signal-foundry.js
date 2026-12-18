@@ -26,7 +26,7 @@ const stages = {
   encode: {
     kicker: "FINALIZED ARTIFACT", title: "Make the result portable.",
     description: "Pcm16WaveEncoder emits a mono PCM16 RIFF/WAVE artifact with canonical little-endian headers and a SHA-256 content digest.",
-    status: "IMPLEMENTED · TESTED", owner: "SFX → CREATorNETWORK HANDOFF",
+    status: "IMPLEMENTED · TESTED", owner: "SFX → CREATORNETWORK HANDOFF",
     note: "CreatorNetwork's pinned integration test verifies byte/digest read-back and immutable project-revision handoff. The test host is not production authorization or public media hosting."
   }
 };
