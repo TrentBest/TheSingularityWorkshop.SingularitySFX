@@ -21,7 +21,7 @@ public sealed class PluckedStringRendererTests
         var first = renderer.Render(Create());
         var second = renderer.Render(Create());
 
-        Assert.Equal(first.Samples, second.Samples);
+        Assert.Equal(first.Samples.ToArray(), second.Samples.ToArray());
         Assert.Equal(48_000, first.SampleRateHz);
     }
 
@@ -33,7 +33,7 @@ public sealed class PluckedStringRendererTests
         var high = renderer.Render(Create(tension: 280));
 
         Assert.NotEqual(low.Samples, high.Samples);
-        Assert.True(Rms(high.Samples) > 0);
+        Assert.True(Rms(high.Samples.Span) > 0);
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class PluckedStringRendererTests
         var soft = renderer.Render(Create(displacement: 0.001));
         var strong = renderer.Render(Create(displacement: 0.004));
 
-        Assert.True(Rms(strong.Samples) > Rms(soft.Samples));
+        Assert.True(Rms(strong.Samples.Span) > Rms(soft.Samples.Span));
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class PluckedStringRendererTests
         var shortDecay = renderer.Render(Create(decay: 0.1));
         var longDecay = renderer.Render(Create(decay: 2.0));
 
-        Assert.True(Rms(longDecay.Samples[^2_000..]) > Rms(shortDecay.Samples[^2_000..]));
+        Assert.True(Rms(longDecay.Samples.Span[^2_000..]) > Rms(shortDecay.Samples.Span[^2_000..]));
     }
 
     [Theory]
@@ -87,7 +87,7 @@ public sealed class PluckedStringRendererTests
             new PluckedStringRenderer().Render(Create(length: 0)));
     }
 
-    private static double Rms(IReadOnlyList<float> samples)
+    private static double Rms(ReadOnlySpan<float> samples)
     {
         double sum = 0;
         foreach (var sample in samples)
