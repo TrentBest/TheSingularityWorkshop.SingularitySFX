@@ -1,6 +1,6 @@
 # Instrument performance and acoustic source models
 
-> Status: staged domain design with a first executable source-family approximation. The current implementation includes a deterministic ideal-string modal pluck renderer with scalar pluck controls and SI-unit string parameters. It does **not** implement gesture capture, a time-stamped performance-control stream, calibrated acoustic radiation, bridge/body coupling, bowed-string behavior, or a complete performer engine.
+> Status: staged domain design with a first executable source-family approximation. The current implementation includes a deterministic ideal-string modal pluck renderer with scalar pluck controls and SI-unit string parameters. It does **not** implement gesture capture, device-to-control calibration/mapping, continuous gesture interpolation, stream-driven rendering, calibrated acoustic radiation, bridge/body coupling, bowed-string behavior, or a complete performer engine.
 
 ## The causal model
 
@@ -32,7 +32,7 @@ Experiences owns score, phrase, ensemble, performer intent and the authored perf
 
 A gesture is not assumed to map linearly to loudness or pitch. The mapping is instrument- and technique-specific, bounded, documented and testable. Raw device units must not leak into the instrument model without an explicit calibration/mapping boundary.
 
-**Implemented today:** the plucked-string request accepts a single bounded pluck position, displacement, and output-amplitude value for an offline render. It is not yet an ordered gesture/control stream and does not model a player's continuous motion.
+**Implemented today:** the plucked-string request accepts a single bounded pluck position, displacement, and output-amplitude value for an offline render. In addition, SFX now defines an immutable, versioned `PerformanceControlStream` of normalized per-instrument control changes on an explicit sample-frame timebase. It is not a device-capture or gesture-mapping implementation and does not yet drive a renderer.
 
 ### Control-stream contract — first executable boundary
 
@@ -94,7 +94,7 @@ This is a proposed engineering order, not a claim about musical priority. It beg
 ## Required contracts before implementation expands
 
 - **Instrument definition:** stable ID/revision, family, physical parameters, units, coordinate/reference conventions, supported techniques, model fidelity and provenance.
-- **Performance control stream:** ordered, time-stamped, versioned controls with explicit timebase, calibration/mapping identity, deterministic ordering and bounded values. It is consumed from Experiences/host boundaries. Not implemented yet.
+- **Performance control stream:** implemented first boundary: versioned per-instrument control events with sample-frame offsets, deterministic sequence ordering, named semantic controls, declared units, finite values, frame bounds, and instrument identity/revision. Device calibration/mapping identity, confidence, continuous interpolation, transport, and renderer consumption remain future extensions.
 - **Excitation request:** instrument revision, technique, control stream, sample rate, duration/window, deterministic seed and render settings. Current pluck request is a smaller family-specific offline request, not this full contract.
 - **Source result:** samples plus declared signal meaning/units, channel layout, source reference pose/directivity metadata, model/solver revision, warnings, parameter digest and content digest.
 - **Stage/source layout:** source identity, position/orientation, coordinate frame, motion policy and timebase. Stage layout and world geometry are not silently duplicated in SFX.
@@ -117,4 +117,4 @@ Every first-family implementation should prove:
 
 ## Explicit non-claims
 
-The current SFX implementation has reusable harmonic spectra, offline source generators, signal processors, a deterministic ideal-string modal pluck approximation, mono FIR response application and acoustic/recording metadata contracts. It does not yet implement performer gesture capture, a time-stamped performance-control stream, physical bowed-string/membrane/air-column simulation, calibrated instrument radiation, a general instrument-performance engine, a multichannel spatial source renderer, or a complete volume propagation solver. The next steps are analytical validation and refinement of the plucked-string family, then a separate versioned control/excitation contract and additional instrument families—not a fabricated full orchestra.
+The current SFX implementation has reusable harmonic spectra, offline source generators, signal processors, a deterministic ideal-string modal pluck approximation, mono FIR response application and acoustic/recording metadata contracts. It does not yet implement performer gesture capture, device-to-control calibration/mapping, continuous gesture interpolation, stream-driven rendering, physical bowed-string/membrane/air-column simulation, calibrated instrument radiation, a general instrument-performance engine, a multichannel spatial source renderer, or a complete volume propagation solver. The next steps are analytical validation and refinement of the plucked-string family, then a separate versioned control/excitation contract and additional instrument families—not a fabricated full orchestra.
