@@ -270,7 +270,7 @@ public sealed record RecordingSessionManifest
             throw new ArgumentOutOfRangeException(nameof(version));
         if (sampleRateHz < 8_000 || sampleRateHz > 768_000)
             throw new ArgumentOutOfRangeException(nameof(sampleRateHz));
-        var revisions = new Dictionary<string, string>(sourceModelRevisions, StringComparer.Ordinal);
+        var revisions = sourceModelRevisions.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
         if (revisions.Count == 0 || revisions.Any(pair =>
                 string.IsNullOrWhiteSpace(pair.Key) || string.IsNullOrWhiteSpace(pair.Value)))
             throw new ArgumentException("At least one named source model revision is required.", nameof(sourceModelRevisions));
