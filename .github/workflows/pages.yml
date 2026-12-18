@@ -33,6 +33,10 @@ jobs:
     steps:
       - name: Checkout exact source
         uses: actions/checkout@v4
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: init.defaultObjectFormat
+          GIT_CONFIG_VALUE_0: sha256
 
       - name: Set up Python
         uses: actions/setup-python@v5
