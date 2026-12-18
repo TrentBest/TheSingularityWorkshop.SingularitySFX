@@ -55,3 +55,111 @@ function selectStage(key) {
 for (const button of buttons) {
   button.addEventListener("click", () => selectStage(button.dataset.stage));
 }
+
+
+// Browser-side reference chain. This mirrors the documented stage equations and
+// parameter contract, but it is not a call into the .NET assembly and does not
+// claim cross-runtime byte-for-byte equivalence.
+function roundAwayFromZero(value) {
+  return Math.sign(value) * Math.floor(Math.abs(value) + 0.5);
+}
+function applyBiquad(input, sampleRate, kind, frequency, q) {
+  const omega = 2 * Math.PI * frequency / sampleRate;
+  const cosine = Math.cos(omega);
+  const alpha = Math.sin(omega) / (2 * q);
+  const a0 = 1 + alpha;
+  let b0, b1, b2;
+  if (kind === "low-pass") {
+    b0 = ((1 - cosine) / 2) / a0; b1 = (1 - cosine) / a0; b2 = b0;
+  } else if (kind === "high-pass") {
+    b0 = ((1 + cosine) / 2) / a0; b1 = -(1 + cosine) / a0; b2 = b0;
+  } else if (kind === "band-pass") {
+    b0 = alpha / a0; b1 = 0; b2 = -alpha / a0;
+  } else {
+    b0 = 1 / a0; b1 = (-2 * cosine) / a0; b2 = 1 / a0;
+  }
+  const a1 = (-2 * cosine) / a0;
+  const a2 = (1 - alpha) / a0;
+  const output = new Float32Array(input.length);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < input.length; i++) {
+    const x0 = input[i];
+    const y0 = b0*x0 + b1*x1 + b2*x2 - a1*y1 - a2*y2;
+    output[i] = y0;
+    x2=x1; x1=x0; y2=y1; y1=y0;
+  }
+  return output;
+}
+async function renderReferenceSignal() {
+  const sampleRate = 48000, frequency = 440, duration = 0.125, amplitude = 0.35;
+  const frames = Math.floor(duration * sampleRate + 0.5);
+  const angularStep = 2 * Math.PI * frequency / sampleRate;
+  let samples = new Float32Array(frames);
+  for (let i=0;i<frames;i++) samples[i] = amplitude * Math.sin(angularStep * i);
+
+  const attack = Math.floor(0.01 * sampleRate + 0.5);
+  const decay = Math.floor(0.015 * sampleRate + 0.5);
+  const release = Math.floor(0.02 * sampleRate + 0.5);
+  const sustain = 0.65, sustainStart = attack + decay, releaseStart = frames - release;
+  let shaped = new Float32Array(frames);
+  const interpolate = (a,b,frame,count) => count <= 1 ? b : a + (b-a)*(frame/(count-1));
+  for(let i=0;i<frames;i++) {
+    let gain;
+    if(i<attack) gain=interpolate(0,1,i,attack);
+    else if(i<sustainStart) gain=interpolate(1,sustain,i-attack,decay);
+    else if(release>0 && i>=releaseStart) gain=interpolate(sustain,0,i-releaseStart,release);
+    else gain=sustain;
+    shaped[i]=samples[i]*gain;
+  }
+  samples=shaped;
+  let gained=new Float32Array(frames);
+  for(let i=0;i<frames;i++) gained[i]=samples[i]*0.8;
+  samples=gained;
+  const tremolo=new Float32Array(frames), step=2*Math.PI*5/sampleRate;
+  for(let i=0;i<frames;i++) {
+    const modulation=0.5*(1-Math.sin(step*i));
+    tremolo[i]=samples[i]*(1-0.15*modulation);
+  }
+  samples=tremolo;
+  samples=applyBiquad(samples,sampleRate,"low-pass",8000,Math.SQRT1_2);
+  samples=applyBiquad(samples,sampleRate,"high-pass",40,Math.SQRT1_2);
+  samples=applyBiquad(samples,sampleRate,"band-pass",440,1);
+  samples=applyBiquad(samples,sampleRate,"notch",60,2);
+
+  const dataLength=frames*2, bytes=new ArrayBuffer(44+dataLength), view=new DataView(bytes);
+  const ascii=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i));};
+  ascii(0,"RIFF"); view.setUint32(4,bytes.byteLength-8,true); ascii(8,"WAVE"); ascii(12,"fmt ");
+  view.setUint32(16,16,true); view.setUint16(20,1,true); view.setUint16(22,1,true);
+  view.setUint32(24,sampleRate,true); view.setUint32(28,sampleRate*2,true);
+  view.setUint16(32,2,true); view.setUint16(34,16,true); ascii(36,"data"); view.setUint32(40,dataLength,true);
+  for(let i=0;i<frames;i++) {
+    const sample=Math.max(-1,Math.min(1,samples[i]));
+    const scaled=sample<0?sample*32768:sample*32767;
+    const quantized=Math.max(-32768,Math.min(32767,roundAwayFromZero(scaled)));
+    view.setInt16(44+i*2,quantized,true);
+  }
+  const digestBytes=await crypto.subtle.digest("SHA-256",bytes);
+  const digest=[...new Uint8Array(digestBytes)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  return {blob:new Blob([bytes],{type:"audio/wav"}),digest,frames,bytes:bytes.byteLength,sampleRate};
+}
+const renderButton=document.querySelector("#render-signal");
+if(renderButton) {
+  renderButton.addEventListener("click",async()=>{
+    const status=document.querySelector("#render-status");
+    const link=document.querySelector("#download-wave");
+    renderButton.disabled=true; link.hidden=true; status.textContent="Rendering the seven-stage offline reference chain…";
+    try {
+      const result=await renderReferenceSignal();
+      const url=URL.createObjectURL(result.blob);
+      link.href=url; link.hidden=false;
+      document.querySelector("#render-format").textContent="Mono PCM16 WAV";
+      document.querySelector("#render-rate").textContent=result.sampleRate.toLocaleString()+" Hz";
+      document.querySelector("#render-frames").textContent=result.frames.toLocaleString();
+      document.querySelector("#render-bytes").textContent=result.bytes.toLocaleString();
+      document.querySelector("#render-digest").textContent=result.digest;
+      status.textContent="Specimen ready. Download is visitor initiated; no audio has been played.";
+    } catch(error) {
+      status.textContent="Reference render unavailable: "+(error?.message||String(error));
+    } finally { renderButton.disabled=false; }
+  });
+}
