@@ -1,0 +1,57 @@
+name: SingularitySFX Pages Artifact
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - "site/**"
+      - "docs/**"
+      - "scripts/validate_pages.py"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    branches: [development]
+    paths:
+      - "site/**"
+      - "docs/**"
+      - "scripts/validate_pages.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: singularity-sfx-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-package:
+    name: Validate and package Signal Foundry
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Validate every local route, asset, and fragment
+        run: python scripts/validate_pages.py
+
+      - name: Configure Pages artifact metadata
+        uses: actions/configure-pages@v5
+
+      - name: Upload validated Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Record artifact-only publication boundary
+        run: |
+          echo "Validated and uploaded the Pages artifact."
+          echo "No deploy job is defined in this workflow."
+          echo "Public deployment remains a separate owner/CiAi approval gate."
