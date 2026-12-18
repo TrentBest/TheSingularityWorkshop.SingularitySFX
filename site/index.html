@@ -47,6 +47,15 @@
           <p class="detail-note" id="stage-note">A swept sine is an excitation stimulus—not an acoustic measurement. Seeded noise is repeatable, not cryptographic.</p>
         </article>
       </div>
+      <div class="render-console">
+        <div><p class="eyebrow">LIVE BROWSER REFERENCE / USER INITIATED</p><h3>Render a specimen.</h3><p>This runs a bounded browser-side reference chain with the same declared stage semantics and parameters. It does not invoke the .NET library; browser math may differ at the byte level. No audio plays automatically.</p></div>
+        <div class="render-actions"><button id="render-signal" type="button">Render 440 Hz specimen</button><a id="download-wave" class="download-link" hidden download="signal-foundry-reference.wav">Download PCM16 WAV ↗</a></div>
+        <p id="render-status" class="render-status" aria-live="polite">No specimen rendered yet. Select Render to generate a local WAV artifact.</p>
+        <div class="render-metrics" aria-live="polite">
+          <div><span>FORMAT</span><strong id="render-format">—</strong></div><div><span>SAMPLE RATE</span><strong id="render-rate">—</strong></div><div><span>FRAMES</span><strong id="render-frames">—</strong></div><div><span>BYTES</span><strong id="render-bytes">—</strong></div>
+        </div>
+        <p class="digest-line">BROWSER ARTIFACT SHA-256 <code id="render-digest">—</code></p>
+      </div>
     </section>
     <section class="section domain-section" id="domain">
       <div class="section-heading"><div><p class="eyebrow">02 / DOMAIN BOUNDARIES</p><h2>Every discipline<br>has its instrument.</h2></div><p>The Foundry does not absorb the Workshop. It contributes a specialist capability to a larger composition.</p></div>
