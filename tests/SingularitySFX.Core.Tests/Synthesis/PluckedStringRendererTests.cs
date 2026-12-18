@@ -1,4 +1,5 @@
 using SingularitySFX.Core.Synthesis;
+using Xunit;
 
 namespace SingularitySFX.Core.Tests.Synthesis;
 
@@ -92,6 +93,6 @@ public sealed class PluckedStringRendererTests
         double sum = 0;
         foreach (var sample in samples)
             sum += sample * sample;
-        return Math.Sqrt(sum / samples.Count);
+        return Math.Sqrt(sum / samples.Length);
     }
 }
