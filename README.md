@@ -13,6 +13,10 @@ Its scope joins two complementary studios:
 
 The domain owns sound-source/instrument models, synthesis and DSP, acoustic-space semantics where they are not physical simulation, recording/mix processing contracts, and finalized sound outputs. It does not own Experience composition, world geometry, physical propagation authority, host device lifecycle, creator project revisions, or publication/distribution.
 
+## Long-range domain direction
+
+The next major domain expansion is the **Virtual Recording Campus**: reusable recording environments, ensemble/performance composition, microphone/receiver rigs, measured venue responses, multichannel takes, and reproducible A/B comparisons. The architecture and staged ownership boundaries are defined in [Virtual Recording Campus architecture](docs/VIRTUAL_RECORDING_CAMPUS_ARCHITECTURE.md). This is a roadmap, not a claim that venue simulation, orchestral rendering, multichannel recording, or device playback is already implemented. Track delivery in [issue #5](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/issues/5).
+
 ## Current implementation
 
 The first executable vertical slice now exists on `development`:
