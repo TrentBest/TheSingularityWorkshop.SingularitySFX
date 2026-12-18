@@ -43,6 +43,9 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: Validate browser reference module syntax
+        run: node --check site/assets/signal-foundry.js
+
       - name: Validate every local route, asset, and fragment
         run: python scripts/validate_pages.py
 
