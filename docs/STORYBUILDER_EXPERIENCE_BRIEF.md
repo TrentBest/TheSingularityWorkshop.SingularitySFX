@@ -47,7 +47,8 @@ Do not add a third-party 3D framework or claim a live studio UI. The future spat
 | Claim shown to visitor | Classification | Implementation location | Test / source evidence | Last verified SHA |
 |---|---|---|---|---|
 | Bounded offline mono float32 sine rendering | Live | `src/SingularitySFX.Core/Synthesis/SineToneRenderer.cs` | `SineToneRendererTests` | `e59f902370ee9a0c63d4ce9821bf641c671285f883f7f2814515c39a5ebc1947` |
-| Seeded uniform-noise source rendering with explicit xorshift32 seed and bounded amplitude | Implemented; exact-head CI and Sith Policy pending | `src/SingularitySFX.Core/Synthesis/SeededNoiseRenderer.cs` | `SeededNoiseRendererTests` cover repeatability, seed sensitivity, amplitude bounds, silence, and invalid requests | `d84c5399cd0819b31124a8484bd048bb278f5fa58c1d55024fe61ba22474a01d` (pending)
+| Seeded uniform-noise source rendering with explicit xorshift32 seed and bounded amplitude | Live; exact-head CI and Sith Policy passed at `dcfec5ccfc0e3b1f5c99f9522e86c30ba0fe8b6d9e2b45dc7b82ff8339e0ae64` | `src/SingularitySFX.Core/Synthesis/SeededNoiseRenderer.cs` | `SeededNoiseRendererTests` cover repeatability, seed sensitivity, amplitude bounds, silence, and invalid requests | `dcfec5ccfc0e3b1f5c99f9522e86c30ba0fe8b6d9e2b45dc7b82ff8339e0ae64` |
+| Linear swept-sine excitation with explicit endpoints, duration, amplitude, and initial phase | Implemented; exact-head validation pending | `src/SingularitySFX.Core/Synthesis/SweptSineRenderer.cs` | `SweptSineRendererTests` cover frame metadata, amplitude bounds, repeatability, ascending/descending sweeps, silence, and invalid requests | Pending exact-head validation |
 | Additive harmonic source rendering with validated partials | Live; exact-head CI and Sith passed at `8474416c33dd6c356c106ea76b7f8498cf5e6d5c012b91fc319b7de9e55d69a4` | `src/SingularitySFX.Core/Synthesis/HarmonicToneRenderer.cs` | `HarmonicToneRendererTests` | `8474416c33dd6c356c106ea76b7f8498cf5e6d5c012b91fc319b7de9e55d69a4` |
 | Reusable named harmonic instrument spectra; independent requests at different pitches | Live; exact-head .NET 10 CI and Sith Policy passed | `src/SingularitySFX.Core/Synthesis/HarmonicInstrumentDefinition.cs` | `HarmonicInstrumentDefinitionTests` | `5b88c87a2e231cddadadb2855dae79cbbb7f635c1e6015178e42b991193e80e0` |
 | Linear ADSR, gain, and tremolo processing | Live | `src/SingularitySFX.Core/Synthesis` | Focused processor tests | `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` |
@@ -88,7 +89,7 @@ Do not add a third-party 3D framework or claim a live studio UI. The future spat
 
 **Reviewed by repository owner:** Pending
 **Review date (UTC):** Pending
-**Source revision:** `dcfec5ccfc0e3b1f5c99f9522e86c30ba0fe8b6d9e2b45dc7b82ff8339e0ae64` — seeded-noise source and documentation clarification; exact-head .NET 10 CI run `49981651187` and Sith Policy run `49981651157` both passed.
+**Source revision:** `20096d4f2501c84dcb1d5483e3def56a4166c914c924bae6b2455cff29dffa18` — swept-sine source and tests; exact-head validation pending.
 **Outstanding decisions:** StoryBuilder canonical destination/route/scene/beat/map/return IDs; Pages workflow and experience implementation; source/instrument expansion; general processing graph; recording/device adapters; channel layouts; acoustic-space model and licensed measurement data.
 
 
@@ -110,3 +111,8 @@ The offline signal-processing slice now includes `SignalProcessorPipeline`: a fi
 ## Reusable source definition — 2026-12-17
 
 `HarmonicInstrumentDefinition` separates a reusable, named, pitch-independent harmonic spectrum from a particular note/render request. Construction validates a non-empty name, non-empty spectrum, unique positive harmonic numbers, finite partial amplitudes/phases, and a total partial amplitude no greater than one. It snapshots the caller's collection and exposes it read-only. `CreateRenderRequest` applies the same spectrum to caller-selected sample rate, fundamental pitch, duration, and master amplitude; the renderer still performs pitch-dependent Nyquist validation. This is not a global preset registry, persistence/versioning service, or instrument-performance engine. Focused tests cover collection ownership, read-only exposure, reuse at distinct pitches, and invalid definitions. Exact-head .NET 10 CI and Sith Policy passed at `5b88c87a2e231cddadadb2855dae79cbbb7f635c1e6015178e42b991193e80e0`.
+
+
+## Linear swept-sine excitation — 2026-12-17
+
+`SweptSineRenderer` adds an offline mono linear-frequency sweep with explicit start and end frequencies, duration, amplitude, and initial phase. Its phase is calculated by integrating the linearly changing instantaneous frequency, so ascending and descending sweeps share one defined model. Both frequency endpoints must be finite, positive, and strictly below Nyquist; duration and amplitude use the bounded source contracts. The renderer creates an excitation signal only: it does not measure a response, identify a system, infer a room model, or claim acoustic validation. Focused tests cover frame metadata, amplitude bounds, deterministic repeatability, ascending/descending sweeps, silence, and invalid requests. Exact-head .NET 10 CI and Sith Policy validation are pending for the current development head.
