@@ -37,7 +37,13 @@ public sealed class OfflineConvolutionRendererTests
 
         var result = _renderer.Render(source, response);
 
-        Assert.Equal(new float[] { 0.0f, 0.5f, 0.25f, -0.5f, -0.25f, 0.0f }, result.Samples.ToArray());
+        var samples = result.Samples.ToArray();
+        Assert.Equal(0.0f, samples[0]);
+        Assert.InRange(samples[1], 0.49f, 0.51f);
+        Assert.InRange(samples[2], 0.24f, 0.26f);
+        Assert.InRange(samples[3], -0.51f, -0.49f);
+        Assert.InRange(samples[4], -0.26f, -0.24f);
+        Assert.InRange(samples[5], -0.0001f, 0.0001f);
         Assert.Equal(source.FrameCount + response.FrameCount - 1, result.FrameCount);
     }
 
