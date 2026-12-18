@@ -1,10 +1,10 @@
 # Instrument performance and acoustic source models
 
-> Status: domain design and implementation sequence. This document describes the intended mathematical model boundaries; it does not claim that physical instrument simulation, gesture capture, or a full performer engine is implemented.
+> Status: staged domain design with a first executable source-family approximation. The current implementation includes a deterministic ideal-string modal pluck renderer with scalar pluck controls and SI-unit string parameters. It does **not** implement gesture capture, a time-stamped performance-control stream, calibrated acoustic radiation, bridge/body coupling, bowed-string behavior, or a complete performer engine.
 
 ## The causal model
 
-A performance is not a waveform, and an instrument is not a sound preset. The sound path is a sequence of separately versioned transformations:
+A performance is not a waveform, and an instrument is not a sound preset. The intended sound path is a sequence of separately versioned transformations:
 
 ```text
 performer intent and gestures
@@ -32,6 +32,8 @@ Experiences owns score, phrase, ensemble, performer intent and the authored perf
 
 A gesture is not assumed to map linearly to loudness or pitch. The mapping is instrument- and technique-specific, bounded, documented and testable. Raw device units must not leak into the instrument model without an explicit calibration/mapping boundary.
 
+**Implemented today:** the plucked-string request accepts a single bounded pluck position, displacement, and output-amplitude value for an offline render. It is not yet an ordered gesture/control stream and does not model a player's continuous motion.
+
 ### 2. Instrument excitation
 
 The control stream drives the physical mechanism that excites the instrument. This is where the mathematical model becomes instrument-specific:
@@ -45,11 +47,15 @@ The control stream drives the physical mechanism that excites the instrument. Th
 
 These are not interchangeable “instrument presets.” A family shares a solver and parameter semantics; an individual instrument definition supplies its physical parameters and calibration/provenance. A technique is a controlled excitation mode, not a new instrument identity.
 
+**Implemented first family:** an ideal flexible-string modal approximation. Speaking length, tension and linear density determine the fundamental frequency; pluck position determines the modal excitation weights; pluck displacement scales the relative response; a bounded fundamental decay parameter with mode-dependent decay produces the tail. The renderer is deterministic and validates finite, positive physical parameters and Nyquist limits. It deliberately omits bridge/body coupling, nonlinear stiffness, dispersion, and measured radiation.
+
 ### 3. Instrument response and radiated source
 
 The instrument model transforms excitation into vibration and then into a radiated source signal. A string model may begin with damped modes or a validated digital-waveguide approximation; a drum model may begin with membrane modes and impact excitation. More detailed nonlinear/contact/body-coupling models can be introduced where they improve measurable behavior.
 
 The output boundary must say what it represents: e.g. a normalized source waveform at a declared reference point, a pressure-like signal with calibrated units, or an illustrative synthesized signal. Do not call arbitrary float samples “sound pressure” without units and calibration.
+
+**Current plucked-string output is dimensionless relative displacement**, not calibrated pressure, acceleration, bridge velocity, or a physically radiated acoustic waveform. Its modal behavior is a testable first approximation, not a validated instrument replica.
 
 Source models should expose meaningful controls and measurable behavior: pitch/partials, attack and decay, sustain/release, transient response, spectral evolution, damping, directivity where supported, and energy bounds. Model revisions, solver version, parameter set, calibration source and deterministic seed belong in render provenance.
 
@@ -69,9 +75,7 @@ The actual operation may be time-varying, multichannel, frequency-dependent or m
 
 ## One instrument at a time: the recommended proving sequence
 
-Start with one instrument family and one repeatable technique, then expand without changing the causal interfaces.
-
-1. **Plucked string, first candidate.** Implement a bounded, deterministic string excitation/response model with explicit string parameters and pluck controls. Verify pitch, modal/partial behavior, decay, contact-position spectral changes, energy bounds and repeatability against analytic expectations and documented fixtures.
+1. **Plucked string — first executable approximation.** The ideal-string modal renderer now exists. Next validate its pitch and modal response against analytical fixtures, characterize parameter sensitivity, then add a versioned instrument definition and measured/calibrated body/bridge coupling. Keep the current relative-displacement output clearly labeled.
 2. **Bowed string.** Add bow velocity/force/contact point and a stick-slip excitation model. Validate stable sustained tones, transitions, harmonics and response to bow-control changes.
 3. **Struck membrane.** Add impact location/velocity and damped membrane modes. Validate modal response, decay and spatially varying excitation.
 4. **Winds and brass.** Add pressure-driven reed/lip excitation coupled to bore resonance, with explicit nonlinear solver limits.
@@ -82,8 +86,8 @@ This is a proposed engineering order, not a claim about musical priority. It beg
 ## Required contracts before implementation expands
 
 - **Instrument definition:** stable ID/revision, family, physical parameters, units, coordinate/reference conventions, supported techniques, model fidelity and provenance.
-- **Performance control stream:** ordered, time-stamped, versioned controls with explicit timebase, calibration/mapping identity, deterministic ordering and bounded values. It is consumed from Experiences/host boundaries.
-- **Excitation request:** instrument revision, technique, control stream, sample rate, duration/window, deterministic seed and render settings.
+- **Performance control stream:** ordered, time-stamped, versioned controls with explicit timebase, calibration/mapping identity, deterministic ordering and bounded values. It is consumed from Experiences/host boundaries. Not implemented yet.
+- **Excitation request:** instrument revision, technique, control stream, sample rate, duration/window, deterministic seed and render settings. Current pluck request is a smaller family-specific offline request, not this full contract.
 - **Source result:** samples plus declared signal meaning/units, channel layout, source reference pose/directivity metadata, model/solver revision, warnings, parameter digest and content digest.
 - **Stage/source layout:** source identity, position/orientation, coordinate frame, motion policy and timebase. Stage layout and world geometry are not silently duplicated in SFX.
 - **Receiver response:** source/receiver identity and pose, response format, channel mapping, sample rate, solver/data provenance, fidelity and validation evidence.
@@ -105,4 +109,4 @@ Every first-family implementation should prove:
 
 ## Explicit non-claims
 
-The current SFX implementation has reusable harmonic spectra, offline source generators, signal processors, mono FIR response application and acoustic/recording metadata contracts. It does not yet implement performer gesture capture, physical string/bow/membrane/air-column simulation, a general instrument-performance engine, a multichannel spatial source renderer, or a complete volume propagation solver. The next implementation step is a versioned instrument-control/excitation contract followed by one tested instrument-family model—not a fabricated full orchestra.
+The current SFX implementation has reusable harmonic spectra, offline source generators, signal processors, a deterministic ideal-string modal pluck approximation, mono FIR response application and acoustic/recording metadata contracts. It does not yet implement performer gesture capture, a time-stamped performance-control stream, physical bowed-string/membrane/air-column simulation, calibrated instrument radiation, a general instrument-performance engine, a multichannel spatial source renderer, or a complete volume propagation solver. The next steps are analytical validation and refinement of the plucked-string family, then a separate versioned control/excitation contract and additional instrument families—not a fabricated full orchestra.
