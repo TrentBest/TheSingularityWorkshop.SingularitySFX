@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="Enter the SingularitySFX Signal Foundry: inspect sound sources, offline processing, and verifiable audio artifacts.">
+  <title>Signal Foundry · SingularitySFX</title>
+  <link rel="stylesheet" href="assets/signal-foundry.css">
+  <script src="assets/signal-foundry.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the signal bench</a>
+  <header class="masthead">
+    <a class="wordmark" href="#top" aria-label="Signal Foundry home"><span class="mark">SFX</span><span>THE SINGULARITY WORKSHOP</span></a>
+    <nav aria-label="Primary navigation">
+      <a href="#bench">Signal bench</a><a href="#domain">Domain map</a><a href="#evidence">Evidence</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow">SPECIALIST SOUND DOMAIN / DEVELOPMENT PREVIEW</p>
+        <h1>Enter the<br><em>Signal Foundry.</em></h1>
+        <p class="lede">Sound is not a playback call. It is a designed signal: authored, shaped, measured, encoded, and handed to the next owner with its identity intact.</p>
+        <div class="hero-actions"><a class="primary" href="#bench">Explore the signal bench <span aria-hidden="true">↘</span></a><a class="text-link" href="#evidence">Inspect the evidence</a></div>
+      </div>
+      <div class="hero-art" aria-label="Illustrative waveform motif; not a rendered audio artifact">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="wave-window"><div class="wave-label">SIGNAL / 01 <span>ILLUSTRATIVE</span></div><svg viewBox="0 0 720 220" role="img" aria-label="Illustrative sine waveform"><path class="wave-grid" d="M0 55H720 M0 110H720 M0 165H720 M90 0V220 M180 0V220 M270 0V220 M360 0V220 M450 0V220 M540 0V220 M630 0V220"/><path class="wave-line" d="M0 110 C30 18 60 18 90 110 S150 202 180 110 S240 18 270 110 S330 202 360 110 S420 18 450 110 S510 202 540 110 S600 18 630 110 S690 202 720 110"/></svg><div class="wave-footer"><span>PERIODIC SOURCE</span><span>NO AUDIO OUTPUT</span></div></div>
+      </div>
+    </section>
+    <section class="manifesto" aria-label="Foundry principle"><p>One signal. Explicit stages. <strong>Inspectable outcomes.</strong></p><span>OFFLINE FIRST · HOST INDEPENDENT · EVIDENCE LED</span></section>
+    <section class="section" id="bench">
+      <div class="section-heading"><div><p class="eyebrow">01 / INTERACTIVE EXPLORATION</p><h2>The signal bench</h2></div><p>Choose a stage to inspect its purpose and verified boundary. This is a domain map, not an audio engine or live signal-processing demo.</p></div>
+      <div class="bench">
+        <div class="stage-list" role="group" aria-label="Signal chain stages">
+          <button class="stage active" data-stage="source" aria-pressed="true"><span>01</span><strong>Source</strong><small>Generate excitation</small></button>
+          <button class="stage" data-stage="shape" aria-pressed="false"><span>02</span><strong>Shape</strong><small>Envelope & modulation</small></button>
+          <button class="stage" data-stage="filter" aria-pressed="false"><span>03</span><strong>Filter</strong><small>Frequency response</small></button>
+          <button class="stage" data-stage="pipeline" aria-pressed="false"><span>04</span><strong>Pipeline</strong><small>Ordered transforms</small></button>
+          <button class="stage" data-stage="encode" aria-pressed="false"><span>05</span><strong>Encode</strong><small>PCM16 / RIFF-WAVE</small></button>
+        </div>
+        <article class="stage-detail" aria-live="polite">
+          <p class="eyebrow" id="stage-kicker">SOURCE GENERATION</p><h3 id="stage-title">Begin with an explicit source.</h3>
+          <p id="stage-description">Sine, additive harmonic, seeded uniform-noise, and linear swept-sine renderers create bounded offline mono float32 signals from explicit requests.</p>
+          <div class="detail-meta"><span id="stage-status">IMPLEMENTED · TESTED</span><span id="stage-owner">SINGULARITYSFX CORE</span></div>
+          <p class="detail-note" id="stage-note">A swept sine is an excitation stimulus—not an acoustic measurement. Seeded noise is repeatable, not cryptographic.</p>
+        </article>
+      </div>
+    </section>
+    <section class="section domain-section" id="domain">
+      <div class="section-heading"><div><p class="eyebrow">02 / DOMAIN BOUNDARIES</p><h2>Every discipline<br>has its instrument.</h2></div><p>The Foundry does not absorb the Workshop. It contributes a specialist capability to a larger composition.</p></div>
+      <div class="domain-grid">
+        <article><span class="domain-number">A</span><h3>SingularitySFX</h3><p>Source models, synthesis, DSP, signal metadata, encoding, and specialist sound artifacts.</p><b>OWNS THE SIGNAL</b></article>
+        <article><span class="domain-number">B</span><h3>Physics</h3><p>Physical propagation, source/listener geometry, and validated acoustic calculations.</p><b>OWNS THE PHYSICAL PATH</b></article>
+        <article><span class="domain-number">C</span><h3>Hosts & devices</h3><p>Capture permissions, device lifecycle, scheduling, monitoring, and actual output.</p><b>OWNS THE DEVICE</b></article>
+        <article><span class="domain-number">D</span><h3>CreatorNetwork</h3><p>Creator projects, immutable revisions, finalized-media handoff, provenance, and publication.</p><b>OWNS THE CREATOR RECORD</b></article>
+      </div>
+    </section>
+    <section class="evidence" id="evidence">
+      <div class="evidence-copy"><p class="eyebrow">03 / PROOF, NOT PROMISE</p><h2>Follow the signal.<br>Inspect the source.</h2><p>The current implementation is a bounded offline synthesis and encoding core. The visitor experience is a static, interactive explanation of that verified domain—not a live DAW, recorder, room simulator, or device player.</p><div class="evidence-links"><a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX">Repository source ↗</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/tree/development/src">Core implementation ↗</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/tree/development/tests">Automated tests ↗</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions">Build evidence ↗</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/blob/development/docs/CREATORNETWORK_INTEGRATION.md">CreatorNetwork handoff ↗</a></div></div>
+      <aside class="proof-card"><p class="eyebrow">CURRENT VERIFICATION</p><div class="proof-stat"><strong>5</strong><span>source families / renderer types</span></div><div class="proof-stat"><strong>4</strong><span>biquad filter processors</span></div><div class="proof-stat"><strong>1</strong><span>ordered offline pipeline</span></div><div class="proof-stat"><strong>SHA-256</strong><span>artifact integrity digest</span></div><p class="proof-foot">Counts describe current source vocabulary, not performance claims or a complete DSP suite.</p></aside>
+    </section>
+    <section class="next-step"><p class="eyebrow">THE NEXT PASS</p><h2>From signal to space.</h2><p>Channel-layout metadata, recording contracts, measurement provenance, and Physics-owned propagation are future domain increments. Each earns its place through a real contract, tests, and a reproducible example.</p><a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/issues">Explore the open domain work ↗</a></section>
+  </main>
+  <footer><span>THE SINGULARITY WORKSHOP / SIGNAL FOUNDRY</span><span>DEVELOPMENT PREVIEW · NO PUBLIC DEPLOYMENT IMPLIED</span></footer>
+</body>
+</html>
