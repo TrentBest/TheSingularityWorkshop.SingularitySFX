@@ -1,7 +1,7 @@
 # CreatorNetwork integration evidence
 
-**Status date:** 2026-12-16 (latest verified run: 2026-12-17 UTC)  
-**SingularitySFX source revision consumed by CreatorNetwork:** [`758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df`](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/commit/758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df)  
+**Status date:** 2026-12-18 (integration pin refresh in progress)  
+**Next verified SingularitySFX source pin:** [`0815610c272538e10a158c0378c426eb17bb0c13f18ad4775a816cff54af32e1`](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/commit/0815610c272538e10a158c0378c426eb17bb0c13f18ad4775a816cff54af32e1) (specialist .NET 10 CI and Sith Policy passed; CreatorNetwork integration verification is pending)  
 **CreatorNetwork integration source checkpoint:** [`1585fe1fb27e8d5526d2f5a19df0550163f1bcd1`](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/commit/1585fe1fb27e8d5526d2f5a19df0550163f1bcd1)
 
 ## Verified vertical slice
@@ -10,13 +10,14 @@ CreatorNetwork's integration test invokes the actual SingularitySFX implementati
 
 ```text
 SineToneRenderer
-  → LinearAdsrEnvelopeProcessor
-  → LinearGainProcessor
-  → TremoloProcessor
-  → LowPassFilterProcessor
-  → HighPassFilterProcessor
-  → BandPassFilterProcessor
-  → NotchFilterProcessor
+  → SignalProcessorPipeline (fixed ordered, named stages)
+      → LinearAdsrEnvelopeProcessor
+      → LinearGainProcessor
+      → TremoloProcessor
+      → LowPassFilterProcessor
+      → HighPassFilterProcessor
+      → BandPassFilterProcessor
+      → NotchFilterProcessor
   → Pcm16WaveEncoder
   → finalized mono PCM16 RIFF/WAVE artifact
   → Creator Node media upload
@@ -25,7 +26,7 @@ SineToneRenderer
   → idempotent commit replay and project-history read-back
 ```
 
-The integration test is [SfxToCreatorProjectRevisionTests.cs](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/blob/development/tests/CreatorNetwork.SingularitySFX.Integration.Tests/SfxToCreatorProjectRevisionTests.cs). It asserts the exact source revision in the operation lineage, verifies the finalized artifact metadata and digest, retries the same commit, and downloads the stored bytes through a fresh consumer read.
+The integration test is [SfxToCreatorProjectRevisionTests.cs](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/blob/development/tests/CreatorNetwork.SingularitySFX.Integration.Tests/SfxToCreatorProjectRevisionTests.cs). Its refreshed version uses the pinned `SignalProcessorPipeline` and asserts the exact source revision in operation lineage, verifies artifact metadata/digest, retries the same commit, and downloads stored bytes through a fresh consumer read. The updated CreatorNetwork workflow and test are now queued for verification; the earlier successful run only proves the previous pin.
 
 ## Verification
 
@@ -48,7 +49,7 @@ This proof is deliberately local and bounded:
 
 ## Next domain increments
 
-The pinned source revision `758b9b02ae4a8de0add4924b2e19d55561a57b5d18d4f4e10f614416da7cd0df` includes the separately tested `TremoloProcessor`, `LowPassFilterProcessor`, `HighPassFilterProcessor`, `BandPassFilterProcessor`, and `NotchFilterProcessor`. Low-pass and high-pass use second-order biquads with cutoff in hertz and dimensionless Q (default Butterworth Q = 1/√2); all filters validate their bounded frequency/Q contracts, preserve sample rate and frame count, reject non-finite output, and do not mutate input. The notch processor's exact-head CI and Sith checks passed in runs [#49978654327](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978654327) and [#49978654303](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978654303). CreatorNetwork now pins this exact source revision and its end-to-end test invokes all of these processors before PCM16 encoding; exact integration validation passed in [CreatorNetwork CI #49978708722](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/actions/runs/49978708722).
+The new candidate pin `0815610c272538e10a158c0378c426eb17bb0c13f18ad4775a816cff54af32e1` includes the separately tested `TremoloProcessor`, `LowPassFilterProcessor`, `HighPassFilterProcessor`, `BandPassFilterProcessor`, and `NotchFilterProcessor`. Low-pass and high-pass use second-order biquads with cutoff in hertz and dimensionless Q (default Butterworth Q = 1/√2); all filters validate their bounded frequency/Q contracts, preserve sample rate and frame count, reject non-finite output, and do not mutate input. The notch processor's exact-head CI and Sith checks passed in runs [#49978654327](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978654327) and [#49978654303](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978654303). CreatorNetwork's refreshed workflow pins this source revision and its updated integration test invokes all of these processors through the ordered pipeline before PCM16 encoding; the new exact-head integration run is pending.
 
 1. Keep expanding the offline signal-processing vocabulary through small, composable, unit-tested operations with explicit parameter units and bounded inputs.
 2. Establish explicit processor ordering and a composable offline processing graph before advertising general DSP graph capabilities; the current processors are individually composable but no general graph API is implemented.
