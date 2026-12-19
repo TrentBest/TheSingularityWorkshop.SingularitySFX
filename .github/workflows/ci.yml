@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build-and-test:
-    name: Build and test (.NET 10)
+    name: Build and test (.NET 10 and browser contracts)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # This repository uses Git's SHA-256 object format. Configure git init before checkout@v4 initializes its worktree.
@@ -33,6 +33,12 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test browser navigation contract
+        run: node --test tests/browser/signal-foundry-navigation.test.mjs
       - name: Test core
         run: dotnet test tests/SingularitySFX.Core.Tests/SingularitySFX.Core.Tests.csproj --configuration Release --logger "trx;LogFileName=singularity-sfx-tests.trx"
       - name: Upload test results
