@@ -62,6 +62,23 @@ public sealed class StruckMembraneControlRendererTests
         Assert.Throws<ArgumentException>(() => new StruckMembraneControlRenderer().Render(Stream(), Instrument("rev-2")));
     }
 
+    [Fact]
+    public void MeasuredAndCalibratedDefinitionsRequireEvidenceReferences()
+    {
+        Assert.Throws<ArgumentException>(() => new StruckMembraneInstrumentDefinition(
+            "drumhead.floor-tom", "rev-1", 0.18, 500, 0.5, 0.7,
+            parameterProvenance: InstrumentParameterProvenance.Measured));
+        Assert.Throws<ArgumentException>(() => new StruckMembraneInstrumentDefinition(
+            "drumhead.floor-tom", "rev-1", 0.18, 500, 0.5, 0.7,
+            parameterProvenance: InstrumentParameterProvenance.Estimated,
+            provenanceReference: "should-not-be-claimed"));
+        var measured = new StruckMembraneInstrumentDefinition(
+            "drumhead.floor-tom", "rev-1", 0.18, 500, 0.5, 0.7,
+            parameterProvenance: InstrumentParameterProvenance.Measured,
+            provenanceReference: "measurement-set:lab-2026-01");
+        Assert.Equal(InstrumentParameterProvenance.Measured, measured.ParameterProvenance);
+    }
+
     [Theory]
     [InlineData("membrane.unknown", 1, "1")]
     [InlineData("membrane.strike.position", -0.1, "1")]
