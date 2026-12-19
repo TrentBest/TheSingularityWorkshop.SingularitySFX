@@ -67,11 +67,11 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Validate browser reference module syntax
-        run: node --check site/assets/signal-foundry.js && node --check site/assets/signal-foundry-navigation.mjs
+      - name: Validate browser module syntax
+        run: node --check site/assets/signal-foundry.js && node --check site/assets/signal-foundry-navigation.mjs && node --check site/assets/signal-foundry-view.mjs
 
-      - name: Test first-person navigation and semantic input contract
-        run: node --test tests/browser/signal-foundry-navigation.test.mjs
+      - name: Test semantic navigation and Visualize view adapter
+        run: node --test tests/browser/signal-foundry-navigation.test.mjs tests/browser/signal-foundry-view.test.mjs
 
       - name: Validate every local route, asset, and fragment
         run: python scripts/validate_pages.py
