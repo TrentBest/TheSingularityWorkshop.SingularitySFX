@@ -138,7 +138,7 @@ public static class SpectrumAnalyzer
     {
         var size = real.Length;
 
-        for (var index = 1, reversed = 0; index < size; index++)
+        for (int index = 1, reversed = 0; index < size; index++)
         {
             var bit = size >> 1;
             for (; (reversed & bit) != 0; bit >>= 1)
