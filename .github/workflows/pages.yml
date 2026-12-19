@@ -16,21 +16,38 @@ on:
       - "scripts/validate_pages.py"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Authorize publication of the validated Signal Foundry artifact'
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: singularity-sfx-pages-${{ github.ref }}
-  cancel-in-progress: true
+  group: singularity-sfx-pages
+  cancel-in-progress: false
 
 jobs:
   validate-and-package:
     name: Validate and package Signal Foundry
     runs-on: ubuntu-latest
     steps:
+      - name: Enforce development ref for manual publication
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          EXPECTED_REF: refs/heads/development
+          ACTUAL_REF: ${{ github.ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$ACTUAL_REF" != "$EXPECTED_REF" ]]; then
+            echo "::error::Manual Pages publication is restricted to the development branch."
+            exit 1
+          fi
+
       - name: Checkout exact source
         uses: actions/checkout@v4
         env:
@@ -57,8 +74,13 @@ jobs:
         with:
           path: site
 
-      - name: Record artifact-only publication boundary
-        run: |
-          echo "Validated and uploaded the Pages artifact."
-          echo "No deploy job is defined in this workflow."
-          echo "Public deployment remains a separate owner/CiAi approval gate."
+      - name: Record validated artifact boundary
+        run: echo "Validated and uploaded the exact-source Signal Foundry Pages artifact."
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true
+    needs: validate-and-package
+    permissions:
+      pages: write
+      id-token: write
+    uses: TrentBest/TheSingularityWorkshop.CiAi/.github/workflows/deploy-pages.yml@1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf
