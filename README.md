@@ -128,3 +128,8 @@ Instrument definitions can also carry optional measurement context (method, temp
 
 
 The ideal-string fundamental-frequency uncertainty helper propagates declared one-standard-deviation uncertainties in speaking length, tension, and linear density using a first-order independent-input approximation. It deliberately returns no estimate when any required uncertainty is missing and does not claim to quantify solver or acoustic-model error.
+
+
+## First-person navigation groundwork
+
+A browser-side consumer navigation model now preserves separate FSM_UserIO-style move/look/inspect semantics, bounded yaw-relative movement, independent look, source-release cleanup, and proximity-gated station inspection. It is tested by Node.js in both CI and Pages artifact validation. This is a host-state contract, not yet a rendered FPS scene, Visualize observer integration, collision system, device adapter, or public deployment. See [First-person navigation boundary](docs/FIRST_PERSON_NAVIGATION_BOUNDARY.md) and the [StoryBuilder experience brief](docs/STORYBUILDER_EXPERIENCE_BRIEF.md).
