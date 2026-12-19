@@ -92,7 +92,7 @@ public sealed class PluckedStringRendererTests
     public void CenterPluckSuppressesEvenStringModes()
     {
         const int sampleRate = 48_000;
-        const double fundamentalHz = (1.0 / (2.0 * 0.65)) * Math.Sqrt(70.0 / 0.0005);
+        var fundamentalHz = (1.0 / (2.0 * 0.65)) * Math.Sqrt(70.0 / 0.0005);
         var renderer = new PluckedStringRenderer();
         var centerPluck = renderer.Render(Create(pluck: 0.5));
         var offCenterPluck = renderer.Render(Create(pluck: 0.2));
@@ -108,7 +108,7 @@ public sealed class PluckedStringRendererTests
     public void FourfoldTensionMovesTheRenderedFundamentalToTwiceTheFrequency()
     {
         const int sampleRate = 48_000;
-        const double fundamentalHz = Math.Sqrt(70.0 / 0.0005) / (2 * 0.65);
+        var fundamentalHz = Math.Sqrt(70.0 / 0.0005) / (2 * 0.65);
         var renderer = new PluckedStringRenderer();
         var standard = renderer.Render(Create(tension: 70, pluck: 0.23));
         var higherTension = renderer.Render(Create(tension: 280, pluck: 0.23));
