@@ -133,3 +133,18 @@ The ideal-string fundamental-frequency uncertainty helper propagates declared on
 ## First-person navigation groundwork
 
 A browser-side consumer navigation model now preserves separate FSM_UserIO-style move/look/inspect semantics, bounded yaw-relative movement, independent look, source-release cleanup, and proximity-gated station inspection. It is tested by Node.js in both CI and Pages artifact validation. This is a host-state contract, not yet a rendered FPS scene, Visualize observer integration, collision system, device adapter, or public deployment. See [First-person navigation boundary](docs/FIRST_PERSON_NAVIGATION_BOUNDARY.md) and the [StoryBuilder experience brief](docs/STORYBUILDER_EXPERIENCE_BRIEF.md).
+
+
+## First-person and Visualize integration checkpoint — 2026-12-19
+
+The browser-side navigation foundation now has a tested camera handoff adapter:
+
+- `site/assets/signal-foundry-navigation.mjs` applies the consumer-owned move/look/inspect semantic envelope to host-owned visitor state.
+- `site/assets/signal-foundry-view.mjs` converts that state and the host viewport into the row-major view/projection matrices expected by Visualize's browser frame envelope. This is camera math in the host boundary, not a renderer or GPU backend.
+- Both modules have focused Node contract tests and are run by .NET CI and Pages artifact validation.
+
+The selected upstream manifestation path is now Visualize's `visualize.browser-submission.v1` exporter/decoder/WebGPU backend at reviewed Visualize `development` revision `6115fb538fe4a681d00831edcd5b063d8725b70d`. Its exact-head Build/test workflow passed the C# exporter → browser decoder → headless Chromium/SwiftShader WebGPU draw → canvas pixel artifact sequence. This is software-adapter pixel evidence, not physical-GPU or performance evidence. The backend currently supports one indexed non-instanced draw only; it has no depth attachment or multi-command composition.
+
+The SFX repository has not yet exported an SFX-owned Visualizer frame or embedded that backend into its Pages artifact. The current static Signal Foundry page remains a domain preview, not a walkable FPS environment. See [Visualize browser frame integration](docs/VISUALIZE_BROWSER_FRAME_INTEGRATION.md) and [first-person navigation boundary](docs/FIRST_PERSON_NAVIGATION_BOUNDARY.md).
+
+StoryBuilder continues to own canonical destination/place, route, scene/revision/beat, map placement, and return-passage identities. Those IDs remain unassigned here. No public Pages deployment, NuGet publication, master write, merge, or branch mutation was performed.
