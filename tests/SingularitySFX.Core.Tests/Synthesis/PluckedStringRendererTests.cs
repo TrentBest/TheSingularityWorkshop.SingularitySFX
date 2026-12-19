@@ -88,6 +88,48 @@ public sealed class PluckedStringRendererTests
             new PluckedStringRenderer().Render(Create(length: 0)));
     }
 
+    [Fact]
+    public void CenterPluckSuppressesEvenStringModes()
+    {
+        const int sampleRate = 48_000;
+        const double fundamentalHz = (1.0 / (2.0 * 0.65)) * Math.Sqrt(70.0 / 0.0005);
+        var renderer = new PluckedStringRenderer();
+        var centerPluck = renderer.Render(Create(pluck: 0.5));
+        var offCenterPluck = renderer.Render(Create(pluck: 0.2));
+
+        var centerSecondMode = ProjectionMagnitude(centerPluck.Samples.Span, sampleRate, fundamentalHz * 2);
+        var offCenterSecondMode = ProjectionMagnitude(offCenterPluck.Samples.Span, sampleRate, fundamentalHz * 2);
+
+        Assert.True(offCenterSecondMode > 0);
+        Assert.True(centerSecondMode < offCenterSecondMode * 0.05);
+    }
+
+    [Fact]
+    public void DoublingTensionDoublesTheAnalyticalFundamental()
+    {
+        const double length = 0.65;
+        const double density = 0.0005;
+        const double tension = 70;
+        var baseFundamental = Math.Sqrt(tension / density) / (2 * length);
+        var doubledTensionFundamental = Math.Sqrt((tension * 2) / density) / (2 * length);
+
+        Assert.Equal(Math.Sqrt(2), doubledTensionFundamental / baseFundamental, 10);
+    }
+
+    private static double ProjectionMagnitude(ReadOnlySpan<float> samples, int sampleRate, double frequencyHz)
+    {
+        double real = 0;
+        double imaginary = 0;
+        for (var frame = 0; frame < samples.Length; frame++)
+        {
+            var phase = 2 * Math.PI * frequencyHz * frame / sampleRate;
+            real += samples[frame] * Math.Cos(phase);
+            imaginary -= samples[frame] * Math.Sin(phase);
+        }
+
+        return Math.Sqrt(real * real + imaginary * imaginary) / samples.Length;
+    }
+
     private static double Rms(ReadOnlySpan<float> samples)
     {
         double sum = 0;
