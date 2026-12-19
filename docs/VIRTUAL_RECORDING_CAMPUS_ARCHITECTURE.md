@@ -55,7 +55,7 @@ The data path is deliberately split:
 6. Renderer/Visualize present the embodied coach, instrument response, and evidence without duplicating domain state.
 7. CreatorNetwork owns the creator's project, revisions, rights/provenance, recorded artifacts, and publication workflow.
 
-This first control-stream contract is implemented, but the MyVR capture adapter, ghost coach, calibration/mapping UI, control interpolation, full instrument solvers, spatial audio, recording, and live audience are not. Future recorded video, shareable takes, ticketed virtual performances, and audience participation are product directions—not present capabilities. A live event must add explicit host scheduling/streaming, audience permissions, moderation, rights, and failure handling rather than pretending the offline renderer is a live show.
+This first control-stream contract is implemented with offline consumers for ideal plucked strings and first-order circular struck membranes. The membrane path supports a versioned drumhead definition plus persistent strike-position/angle/amplitude controls and exact-frame repeated strikes. This is not a complete drum kit. The MyVR capture adapter, ghost coach, calibration/mapping UI, control interpolation, cymbal/snare-wire models, full instrument solvers, spatial audio, recording, and live audience are not implemented. Future recorded video, shareable takes, ticketed virtual performances, and audience participation are product directions—not present capabilities. A live event must add explicit host scheduling/streaming, audience permissions, moderation, rights, and failure handling rather than pretending the offline renderer is a live show.
 
 ## Human, agent, and virtual performance capture
 
