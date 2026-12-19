@@ -38,7 +38,8 @@
           <button class="stage" data-stage="shape" aria-pressed="false"><span>02</span><strong>Shape</strong><small>Envelope & modulation</small></button>
           <button class="stage" data-stage="filter" aria-pressed="false"><span>03</span><strong>Filter</strong><small>Frequency response</small></button>
           <button class="stage" data-stage="pipeline" aria-pressed="false"><span>04</span><strong>Pipeline</strong><small>Ordered transforms</small></button>
-          <button class="stage" data-stage="analysis" aria-pressed="false"><span>05</span><strong>Analyze</strong><small>FFT spectrum</small></button>\n          <button class="stage" data-stage="encode" aria-pressed="false"><span>06</span><strong>Encode</strong><small>PCM16 / RIFF-WAVE</small></button>
+          <button class="stage" data-stage="analysis" aria-pressed="false"><span>05</span><strong>Analyze</strong><small>FFT spectrum</small></button>
+          <button class="stage" data-stage="encode" aria-pressed="false"><span>06</span><strong>Encode</strong><small>PCM16 / RIFF-WAVE</small></button>
         </div>
         <article class="stage-detail" aria-live="polite">
           <p class="eyebrow" id="stage-kicker">SOURCE GENERATION</p><h3 id="stage-title">Begin with an explicit source.</h3>
@@ -63,6 +64,7 @@
         </div>
         </div>
         <p class="digest-line">BROWSER ARTIFACT SHA-256 <code id="render-digest">—</code></p>
+        <p class="detail-note">Beyond the browser FFT reference, the .NET analysis domain also includes full-band impulse-response energy decay and bounded, caller-selected frequency-band decay curves. Those analyzers preserve source-frame timing and expose their limits; they do not claim RT60/EDT or standards-certified room measurement. <a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/blob/development/docs/FREQUENCY_BAND_ENERGY_DECAY.md">Inspect the frequency-band analysis contract ↗</a></p>
       </div>
     </section>
     <section class="section domain-section" id="domain">
