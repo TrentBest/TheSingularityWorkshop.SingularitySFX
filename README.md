@@ -21,7 +21,7 @@ The next major domain expansion is the **Virtual Recording Campus**: reusable re
 
 ## Current implementation
 
-The first executable vertical slice now exists on `development`:
+The first executable vertical slice now exists on `development`, including bounded FFT spectrum analysis alongside targeted modal projection:
 
 - `SingularitySFX.Core` is a host-independent .NET 10 library.
 - `SineToneRenderer` renders bounded offline mono float32 sine signals from explicit sample rate, frequency, duration, amplitude, and initial phase.
