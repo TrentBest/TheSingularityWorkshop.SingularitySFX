@@ -13,25 +13,25 @@
 
 ## Window and spectrum convention
 
-For source frame (n) in a signal of (N) frames, the analyzer applies the symmetric Hann window:
+For source frame `n` in a signal of `N` frames, the analyzer applies the symmetric Hann window:
 
-[
-w[n] = \frac{1}{2}\left(1-\cos\left(\frac{2\pi n}{N-1}\right)\right)
-]
+$
+w[n] = \\frac{1}{2}\\left(1-\\cos\\left(\\frac{2\\pi n}{N-1}\\right)\\right)
+$
 
-The windowed samples are transformed with a radix-2 Cooley-Tukey FFT. The one-sided result includes bins (k=0) through (k=M/2), where (M) is the transform size.
+The windowed samples are transformed with a radix-2 Cooley-Tukey FFT. The one-sided result includes bins `k=0` through `k=M/2`, where `M` is the transform size.
 
-[
-\Delta f = \frac{f_s}{M}, \qquad f_k = k\Delta f
-]
+$
+\\Delta f = \\frac{f_s}{M}, \\qquad f_k = k\\Delta f
+$
 
 Each bin reports a window-sum-corrected sinusoidal peak-amplitude estimate:
 
-[
-A_k = \frac{c_k |X[k]|}{\sum_n w[n]}
-]
+$
+A_k = \\frac{c_k |X[k]|}{\\sum_n w[n]}
+$
 
-where (c_k=1) for DC and Nyquist, and (c_k=2) for interior positive-frequency bins. This convention recovers the peak amplitude of a bin-centered sinusoid under the selected window; it is not a power spectral density or integrated-band energy.
+where `c_k=1` for DC and Nyquist, and `c_k=2` for interior positive-frequency bins. This convention recovers the peak amplitude of a bin-centered sinusoid under the selected window; it is not a power spectral density or integrated-band energy.
 
 ## Result semantics
 
