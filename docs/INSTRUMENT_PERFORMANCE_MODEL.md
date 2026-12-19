@@ -129,3 +129,12 @@ Every first-family implementation should prove:
 ## Explicit non-claims
 
 The current SFX implementation has reusable harmonic spectra, offline source generators, signal processors, a deterministic ideal-string modal pluck approximation, a discrete stream-driven plucked-string consumer, mono FIR response application and acoustic/recording metadata contracts. It does not yet implement performer gesture capture, device-to-control calibration/mapping, continuous gesture interpolation, physical bowed-string/membrane/air-column simulation, calibrated instrument radiation, a general instrument-performance engine, a multichannel spatial source renderer, or a complete volume propagation solver. Next steps are analytical validation against reference fixtures, a versioned instrument-definition/calibration model, richer excitation physics and additional instrument families—not a fabricated full orchestra.
+
+
+## Sample-aligned composition and mix — first executable slice
+
+AudioTrackClip and AudioArrangement define an immutable sample-aligned timeline of mono rendered source clips. Each clip has a unique arrangement-local ID, source signal, integer start-frame offset, finite non-negative linear gain (bounded to 4), and pan in [-1, 1]. All sources must share the arrangement sample rate; the arrangement is bounded to 60 seconds. Constructing a changed arrangement produces a new immutable snapshot; the referenced source signals remain unchanged.
+
+OfflineStereoMixer applies equal-power pan gains and sums clips into a stereo float32 mix. Overlapping clips add; the mixer deliberately leaves values above [-1, 1] intact and performs no clipping, normalization, limiting, resampling, waveform alignment, automation, effect routing, or device output. This makes the mix a deterministic offline operation with explicit limits, not a DAW or live monitoring path.
+
+For Hermit and creator-facing workflows, this is a useful first non-destructive operation: retain original takes, create alternative clip placements/gain/pan arrangements, render candidate mixes, compare them, and preserve selected edit decisions as revisioned creator work. Experiences owns musical arrangement/score intent; SFX owns signal-domain clip rendering/mixing; CreatorNetwork owns durable project/take revisions and provenance; Host owns real capture/playback devices. The current core does not yet persist edit history or expose an interactive timeline.
