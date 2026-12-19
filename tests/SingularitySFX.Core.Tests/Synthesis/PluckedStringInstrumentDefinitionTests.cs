@@ -76,6 +76,52 @@ public sealed class PluckedStringInstrumentDefinitionTests
     }
 
     [Fact]
+    public void Definition_PreservesMeasurementContextAndParameterUncertainty()
+    {
+        var context = new InstrumentMeasurementContext(
+            "tension gauge + dimensional measurement", 21.5, 43, "A=440 reference setup");
+        var uncertainty = new InstrumentParameterUncertainty(
+            speakingLengthMeters: 0.0002,
+            tensionNewtons: 0.5,
+            linearDensityKilogramsPerMeter: 0.000001);
+
+        var definition = new PluckedStringInstrumentDefinition(
+            "string.a", "rev-4", 0.65, 70, 0.0005, 2, 0.25, 0.002,
+            parameterProvenance: InstrumentParameterProvenance.Measured,
+            provenanceReference: "measurement-set:lab-2026-04",
+            measurementContext: context,
+            parameterUncertainty: uncertainty);
+
+        Assert.Same(context, definition.MeasurementContext);
+        Assert.Same(uncertainty, definition.ParameterUncertainty);
+        Assert.Equal(21.5, definition.MeasurementContext!.TemperatureCelsius);
+        Assert.Equal(43, definition.MeasurementContext.RelativeHumidityPercent);
+        Assert.Equal(0.0002, definition.ParameterUncertainty!.SpeakingLengthMeters);
+        Assert.Equal(0.5, definition.ParameterUncertainty.TensionNewtons);
+        Assert.Null(definition.ParameterUncertainty.FundamentalDecaySeconds);
+    }
+
+    [Fact]
+    public void MeasurementContext_ValidatesDeclaredConditions()
+    {
+        Assert.Throws<ArgumentException>(() => new InstrumentMeasurementContext(" "));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new InstrumentMeasurementContext("method", double.NaN));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new InstrumentMeasurementContext("method", relativeHumidityPercent: 101));
+    }
+
+    [Fact]
+    public void ParameterUncertainty_RequiresAtLeastOnePositiveFiniteValue()
+    {
+        Assert.Throws<ArgumentException>(() => new InstrumentParameterUncertainty());
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new InstrumentParameterUncertainty(tensionNewtons: 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new InstrumentParameterUncertainty(speakingLengthMeters: double.PositiveInfinity));
+    }
+
+    [Fact]
     public void ControlRenderer_RequiresStreamIdentityAndRevisionToMatchDefinition()
     {
         var definition = new PluckedStringInstrumentDefinition(
