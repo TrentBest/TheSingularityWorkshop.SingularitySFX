@@ -4,6 +4,9 @@
 
 ## The causal model
 
+For the capture-to-composition path—including direct instrument input, microphone capture, audio observations, editable musical proposals, and drum/percussion transcription—see [Live performance capture and musical transcription](LIVE_PERFORMANCE_CAPTURE_AND_TRANSCRIPTION.md). That document separates host device acquisition, SFX analysis, Experiences score ownership, and CreatorNetwork take/revision ownership; none of the live capture/transcription capabilities are claimed as implemented.
+
+
 A performance is not a waveform, and an instrument is not a sound preset. The intended sound path is a sequence of separately versioned transformations:
 
 ```text
