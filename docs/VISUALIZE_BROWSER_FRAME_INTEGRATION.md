@@ -3,7 +3,7 @@
 **Consumer:** SingularitySFX / Signal Foundry  
 **Consumer branch:** `development`  
 **Upstream provider:** [TheSingularityWorkshop.Visualize](https://github.com/TrentBest/TheSingularityWorkshop.Visualize)  
-**Reviewed upstream revision:** `6115fb538fe4a681d00831edcd5b063d8725b70d`
+**Reviewed upstream revision:** `dbeb9239ac97f22b82751679505864eb8f318eb5d`
 
 ## Why this is the chosen path
 
@@ -18,19 +18,19 @@ The Signal Foundry browser navigation model now has a matching host-side view ad
 
 ## Verified upstream evidence
 
-At Visualize `development` revision `6115fb538fe4a681d00831edcd5b063d8725b70d`, the observed exact-head runs passed:
+At Visualize `development` revision `dbeb9239ac97f22b82751679505864eb8f318eb5d`, the observed exact-head runs passed:
 
-- [Build and test](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/actions/runs/50207155483) — includes C# frame export, browser decoder validation, headless Chromium WebGPU execution, canvas pixel capture, and pixel-proof artifact upload.
-- [Sith Policy](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/actions/runs/50207155500)
-- [Capsule Clinic Renderer → Visualize proof](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/actions/runs/50207155510)
-- [Observer-driven Renderer → Visualize proof](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/actions/runs/50207155531)
+- [Build and test](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/actions/runs/50434876615) — includes C# frame export, browser decoder validation, headless Chromium WebGPU execution, canvas pixel capture, and pixel-proof artifact upload.
+- [Sith Policy](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/actions/runs/50434876577)
+- [Capsule Clinic Renderer → Visualize proof](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/actions/runs/50434876541)
+- [Observer-driven Renderer → Visualize proof](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/actions/runs/50434876631)
 - [Pages artifact build](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/actions/runs/50207155807) — build passed; deploy job was skipped.
 
 The browser pixel smoke uses headless Chromium with SwiftShader/software WebGPU. This is browser-rendered pixel evidence, not physical-GPU validation, GPU timing, or a performance claim.
 
 ## Exact first-slice limits
 
-The current Visualize browser backend supports one indexed, non-instanced draw. It has no depth attachment, multi-command composition, instancing, retained-image pixel resolution, or device-loss recovery/complete resize lifecycle. The standalone proof fixture is not a live SFX frame or a live Renderer world.
+The current Visualize browser backend accepts a validated envelope containing ordered commands/resources, but its WebGPU renderer currently executes one selected indexed, non-instanced draw per call. The demonstrated pipeline has no depth attachment or multi-command composition; instancing is represented and validated in the envelope but is not executed by this backend. Retained-image composition is represented in the frame/export contract but is not realized by this backend. The host still owns device/context creation, configuration, resize, and device-loss recovery. The standalone proof fixture is not a live SFX frame or a live Renderer world.
 
 The next SFX vertical slice must use the Visualize C# exporter with an SFX-owned scene/resource fixture, then feed that exported envelope to the pinned Visualize browser decoder/backend. It must not hand-author JSON and call it a .NET/Renderer execution result. Until the required scene composition capabilities exist upstream, SFX should keep its multi-station campus marked as planned.
 
