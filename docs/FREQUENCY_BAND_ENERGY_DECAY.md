@@ -16,7 +16,7 @@ where (B) is the bandwidth in octaves. The current implementation applies a seco
 - The caller supplies 1–12 unique, finite, positive center frequencies. The default bandwidth is one octave; any positive bandwidth up to two octaves is accepted.
 - Each band's cutoffs must lie strictly below Nyquist and above zero.
 - Analysis is capped at 1,048,576 response frames.
-- Curves retain original frame indexes and time coordinates but are decimated to at most approximately 8,193 points per band. The stride is reported explicitly; it is not hidden interpolation.
+- Curves retain original frame indexes and time coordinates but are decimated to at most 8,192 points per band. The stride is reported explicitly; it is not hidden interpolation.
 - Each band's energy normalization is independent. Curves start at 0 dB and are non-increasing.
 - The result reports center/cutoff frequencies, total filtered energy, source frame count, point stride, and immutable points.
 
