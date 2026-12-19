@@ -50,3 +50,12 @@ The next SFX vertical slice must use the Visualize C# exporter with an SFX-owned
 ## StoryBuilder handoff
 
 Signal Foundry remains proposed as a distinct specialist destination, not a room inside Creator Exchange. StoryBuilder issue #61 is the dedicated Signal Foundry / Virtual Recording Campus coordination thread; issue #21 is the broader Workshop-universe Pages and Experiences coordination parent. The source-backed Visualize path and implemented navigation-to-view adapter were reported in the dedicated #61 thread. Canonical destination/place, route, scene/revision/beat IDs, map placement, and return passage remain StoryBuilder-owned and unassigned in this consumer repository.
+
+
+## Consumer integration build gate — 2026-12-19
+
+The next consumer-owned C# exporter proof is now tracked upstream in [Visualize issue #65 — minimal reusable frame-export consumer contract](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/65). Inspection of Visualize `development` confirms that the root project is intentionally non-packable, targets .NET 10, and resolves FSM_API plus MicroBundleDomain through workspace-aware project references. Its existing build workflow checks out those source repositories before compiling. The frame-envelope generator references both the root Visualize project and the GPU project; the Visualize CI then validates the generated C# envelope with the browser decoder and executes the browser backend.
+
+This is a real integration prerequisite, not a reason to add Visualize source files to SFX core or invent a NuGet dependency. SFX core remains independent. The SFX integration should be a separately scoped consumer/test project with an explicit reviewed Visualize revision and only the minimum source checkouts required by that dependency graph. The intended first specimen is an SFX-generated spectrum result transformed into a bounded visual geometry/material resource and exported by the real C# exporter; the resulting envelope must be decoded and rendered by Visualize's existing browser modules.
+
+Until that consumer build is reproducible in SFX CI, the current visitor spectrum visualization remains a browser-side reference specimen, not a visualization of live .NET analyzer output. No new renderer capability, scene composition, public Pages deployment, or physical-GPU claim is implied by opening the upstream coordination issue.
