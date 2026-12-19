@@ -47,4 +47,31 @@ public sealed class PluckedStringFrequencyUncertaintyTests
         Assert.Throws<ArgumentNullException>(() =>
             PluckedStringFrequencyUncertainty.EstimateStandardUncertaintyHz(null!));
     }
+    [Fact]
+    public void EstimateModeStandardUncertaintyHz_ScalesWithIdealStringModeNumber()
+    {
+        var definition = new PluckedStringInstrumentDefinition(
+            "string.a", "rev-1", 0.65, 70, 0.0005, 2, 0.25, 0.002,
+            parameterUncertainty: new InstrumentParameterUncertainty(
+                speakingLengthMeters: 0.0001, tensionNewtons: 0.5,
+                linearDensityKilogramsPerMeter: 0.000001));
+
+        var fundamental = PluckedStringFrequencyUncertainty.EstimateStandardUncertaintyHz(definition);
+        var thirdMode = PluckedStringFrequencyUncertainty.EstimateModeStandardUncertaintyHz(definition, 3);
+
+        Assert.NotNull(fundamental);
+        Assert.Equal(3 * fundamental.Value, thirdMode);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void EstimateModeStandardUncertaintyHz_RejectsNonPositiveModeNumbers(int modeNumber)
+    {
+        var definition = new PluckedStringInstrumentDefinition(
+            "string.a", "rev-1", 0.65, 70, 0.0005, 2, 0.25, 0.002);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            PluckedStringFrequencyUncertainty.EstimateModeStandardUncertaintyHz(definition, modeNumber));
+    }
 }
