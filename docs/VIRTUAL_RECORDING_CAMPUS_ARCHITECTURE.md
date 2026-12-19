@@ -205,3 +205,10 @@ This vertical slice should be compelling because it is reproducible and inspecta
 ## Explicit non-claims
 
 Until independently implemented and tested, this repository does not claim a live DAW, real-time recording/playback, production device adapter, full orchestra renderer, score engraving/notation editor, measured replica of a named venue, validated waveform room-acoustics solver, binaural renderer, or deployed immersive campus.
+
+
+## Frequency-dependent impulse-response decay analysis
+
+`FrequencyBandEnergyDecayAnalyzer` adds independently filtered decay curves for caller-selected center frequencies. The current implementation uses cascaded second-order Butterworth high-pass and low-pass sections to define each requested fractional-octave band, then backward-integrates filtered squared energy. It reports center/cutoff frequencies, per-band energy, source frame count, explicit point stride, and immutable time/decibel samples. Work is bounded to 12 bands and 1,048,576 source frames; curves are decimated to a bounded display/analysis point count without inventing interpolated samples.
+
+This is a useful comparison axis alongside full-band energy decay and FFT magnitude: it shows how the chosen signal's decay differs across selected spectral regions. It is not an RT60/EDT estimator, a standards-certified octave/third-octave filter bank, calibrated venue measurement, noise-compensated regression, multichannel analysis, or a physical room model. Filter transient behavior remains part of the result. See [Frequency-band energy decay](FREQUENCY_BAND_ENERGY_DECAY.md).
