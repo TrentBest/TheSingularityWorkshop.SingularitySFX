@@ -6,6 +6,7 @@ on:
     paths:
       - "site/**"
       - "docs/**"
+      - "tests/browser/**"
       - "scripts/validate_pages.py"
       - ".github/workflows/pages.yml"
   pull_request:
@@ -13,6 +14,7 @@ on:
     paths:
       - "site/**"
       - "docs/**"
+      - "tests/browser/**"
       - "scripts/validate_pages.py"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -55,13 +57,21 @@ jobs:
           GIT_CONFIG_KEY_0: init.defaultObjectFormat
           GIT_CONFIG_VALUE_0: sha256
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
 
       - name: Validate browser reference module syntax
-        run: node --check site/assets/signal-foundry.js
+        run: node --check site/assets/signal-foundry.js && node --check site/assets/signal-foundry-navigation.mjs
+
+      - name: Test first-person navigation and semantic input contract
+        run: node --test tests/browser/signal-foundry-navigation.test.mjs
 
       - name: Validate every local route, asset, and fragment
         run: python scripts/validate_pages.py
