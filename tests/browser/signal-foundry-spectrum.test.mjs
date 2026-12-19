@@ -38,6 +38,6 @@ test("spectrum reference rejects invalid sample and transform contracts", () => 
   assert.throws(() => analyzeSpectrum([1, 2], 48_000), RangeError);
   assert.throws(() => analyzeSpectrum([0, 1, 0], 0), RangeError);
   assert.throws(() => analyzeSpectrum([0, Number.NaN, 0], 48_000), TypeError);
-  assert.throws(() => analyzeSpectrum([0, 1, 0], 48_000, 4), RangeError);
+  assert.throws(() => analyzeSpectrum([0, 1, 0], 48_000, 2), RangeError);
   assert.throws(() => analyzeSpectrum([0, 1, 0], 48_000, 3), RangeError);
 });
