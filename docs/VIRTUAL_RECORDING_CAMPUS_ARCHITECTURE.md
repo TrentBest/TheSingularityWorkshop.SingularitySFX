@@ -57,6 +57,10 @@ The data path is deliberately split:
 
 This first control-stream contract is implemented, but the MyVR capture adapter, ghost coach, calibration/mapping UI, control interpolation, full instrument solvers, spatial audio, recording, and live audience are not. Future recorded video, shareable takes, ticketed virtual performances, and audience participation are product directions—not present capabilities. A live event must add explicit host scheduling/streaming, audience permissions, moderation, rights, and failure handling rather than pretending the offline renderer is a live show.
 
+## Human, agent, and virtual performance capture
+
+The campus is intended to support musicians playing physical instruments, users playing virtual instruments, and embodied agent musicians in the same session. Human audio capture begins at a host-owned device boundary; SFX analyzes immutable takes and proposes instrument-aware note/performance observations; Experiences owns editable score and arrangement; SFX consumes validated instrument controls to render the edited performance. The detailed capture, transcription, guitar, drum, piano, and agent boundaries are specified in [Live performance capture and musical transcription](LIVE_PERFORMANCE_CAPTURE_AND_TRANSCRIPTION.md). This is staged design, not a claim of live recording or transcription today.
+
 ## The recording session as a composed artifact
 
 A future session should be a reproducible, versioned composition of independently owned records:
