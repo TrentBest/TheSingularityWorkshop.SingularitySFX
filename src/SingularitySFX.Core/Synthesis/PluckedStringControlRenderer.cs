@@ -27,6 +27,24 @@ public sealed class PluckedStringControlRenderer
     }
 
     /// <summary>
+    /// Renders a stream against a versioned instrument definition, requiring an exact
+    /// instrument identity and revision match before any events are consumed.
+    /// </summary>
+    public RenderedSignal Render(PerformanceControlStream stream, PluckedStringInstrumentDefinition instrument)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentNullException.ThrowIfNull(instrument);
+        if (!string.Equals(stream.InstrumentId, instrument.InstrumentId, StringComparison.Ordinal))
+            throw new ArgumentException("The control stream instrument identity does not match the supplied definition.", nameof(stream));
+        if (!string.Equals(stream.InstrumentRevision, instrument.Revision, StringComparison.Ordinal))
+            throw new ArgumentException("The control stream instrument revision does not match the supplied definition.", nameof(stream));
+
+        var durationSeconds = stream.FrameCount / (double)stream.SampleRateHz;
+        var performance = instrument.CreatePerformance(stream.SampleRateHz, durationSeconds);
+        return Render(stream, performance);
+    }
+
+    /// <summary>
     /// Renders all trigger events in <paramref name="stream"/> using the physical
     /// string parameters in <paramref name="instrument"/>. The instrument's initial
     /// pluck controls seed the stream state; stream events override them.
