@@ -37,8 +37,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Test browser navigation contract
-        run: node --test tests/browser/signal-foundry-navigation.test.mjs
+      - name: Test browser semantic navigation and Visualize view adapters
+        run: node --test tests/browser/signal-foundry-navigation.test.mjs tests/browser/signal-foundry-view.test.mjs
       - name: Test core
         run: dotnet test tests/SingularitySFX.Core.Tests/SingularitySFX.Core.Tests.csproj --configuration Release --logger "trx;LogFileName=singularity-sfx-tests.trx"
       - name: Upload test results
