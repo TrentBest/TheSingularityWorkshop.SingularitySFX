@@ -7,7 +7,7 @@
   <meta name="description" content="Enter the SingularitySFX Signal Foundry: inspect sound sources, offline processing, and verifiable audio artifacts.">
   <title>Signal Foundry · SingularitySFX</title>
   <link rel="stylesheet" href="assets/signal-foundry.css">
-  <script src="assets/signal-foundry.js" defer></script>
+  <script type="module" src="assets/signal-foundry.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the signal bench</a>
@@ -38,7 +38,7 @@
           <button class="stage" data-stage="shape" aria-pressed="false"><span>02</span><strong>Shape</strong><small>Envelope & modulation</small></button>
           <button class="stage" data-stage="filter" aria-pressed="false"><span>03</span><strong>Filter</strong><small>Frequency response</small></button>
           <button class="stage" data-stage="pipeline" aria-pressed="false"><span>04</span><strong>Pipeline</strong><small>Ordered transforms</small></button>
-          <button class="stage" data-stage="encode" aria-pressed="false"><span>05</span><strong>Encode</strong><small>PCM16 / RIFF-WAVE</small></button>
+          <button class="stage" data-stage="analysis" aria-pressed="false"><span>05</span><strong>Analyze</strong><small>FFT spectrum</small></button>\n          <button class="stage" data-stage="encode" aria-pressed="false"><span>06</span><strong>Encode</strong><small>PCM16 / RIFF-WAVE</small></button>
         </div>
         <article class="stage-detail" aria-live="polite">
           <p class="eyebrow" id="stage-kicker">SOURCE GENERATION</p><h3 id="stage-title">Begin with an explicit source.</h3>
@@ -52,7 +52,15 @@
         <div class="render-actions"><button id="render-signal" type="button">Render 440 Hz specimen</button><a id="download-wave" class="download-link" hidden download="signal-foundry-reference.wav">Download PCM16 WAV ↗</a></div>
         <p id="render-status" class="render-status" aria-live="polite">No specimen rendered yet. Select Render to generate a local WAV artifact.</p>
         <div class="render-metrics" aria-live="polite">
-          <div><span>FORMAT</span><strong id="render-format">—</strong></div><div><span>SAMPLE RATE</span><strong id="render-rate">—</strong></div><div><span>FRAMES</span><strong id="render-frames">—</strong></div><div><span>BYTES</span><strong id="render-bytes">—</strong></div>
+          <div><span>FORMAT</span><strong id="render-format">—</strong></div><div><span>SAMPLE RATE</span><strong id="render-rate">—</strong></div><div><span>FRAMES</span><strong id="render-frames">—</strong></div><div><span>BYTES</span><strong id="render-bytes">—</strong></div><div class="spectrum-panel">
+          <div class="spectrum-heading"><span>ONE-SIDED MAGNITUDE SPECTRUM / BROWSER REFERENCE</span><strong id="spectrum-peak">—</strong></div>
+          <svg viewBox="0 0 720 160" role="img" aria-label="Spectrum of the browser-generated reference signal from zero to twelve kilohertz">
+            <path class="spectrum-grid" d="M0 30H720 M0 80H720 M0 130H720 M0 0V160 M180 0V160 M360 0V160 M540 0V160 M720 0V160"/>
+            <polyline id="spectrum-trace" points="" />
+          </svg>
+          <div class="spectrum-footer"><span>0 Hz</span><span id="spectrum-resolution">BIN SPACING —</span><span>12 kHz</span><span id="spectrum-bin-count">— BINS</span></div>
+          <p>Hann-windowed FFT computed in this browser from the reference chain. The .NET <code>SpectrumAnalyzer</code> is separately tested; this chart is not a .NET execution trace or calibrated measurement.</p>
+        </div>
         </div>
         <p class="digest-line">BROWSER ARTIFACT SHA-256 <code id="render-digest">—</code></p>
       </div>
