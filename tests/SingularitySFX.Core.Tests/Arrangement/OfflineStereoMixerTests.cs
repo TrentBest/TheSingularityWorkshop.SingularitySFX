@@ -40,8 +40,8 @@ public sealed class OfflineStereoMixerTests
         var source = ConstantSignal(8_000, 3, 0.75f);
         var arrangement = new AudioArrangement("overlap", 8_000,
         [
-            new AudioTrackClip("a", source, 0),
-            new AudioTrackClip("b", source, 1)
+            new AudioTrackClip("a", source, 0, gain: 4),
+            new AudioTrackClip("b", source, 1, gain: 4)
         ]);
 
         var result = new OfflineStereoMixer().Render(arrangement);
@@ -85,14 +85,7 @@ public sealed class OfflineStereoMixerTests
         Assert.Throws<ArgumentException>(() => new AudioArrangement("empty", 8_000, []));
     }
 
-    private static RenderedSignal ConstantSignal(int sampleRateHz, int frames, float value)
-    {
-        var samples = Enumerable.Repeat(value, frames).ToArray();
-        return (RenderedSignal)Activator.CreateInstance(
-            typeof(RenderedSignal),
-            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
-            binder: null,
-            args: [sampleRateHz, samples],
-            culture: null)!;
-    }
+    private static RenderedSignal ConstantSignal(int sampleRateHz, int frames, float value) =>
+        new SineToneRenderer().Render(new SineToneRequest(
+            sampleRateHz, sampleRateHz / 8.0, (double)frames / sampleRateHz, value, Math.PI / 2.0));
 }
