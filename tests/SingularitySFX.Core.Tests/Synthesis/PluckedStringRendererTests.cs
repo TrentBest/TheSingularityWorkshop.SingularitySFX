@@ -105,15 +105,20 @@ public sealed class PluckedStringRendererTests
     }
 
     [Fact]
-    public void DoublingTensionDoublesTheAnalyticalFundamental()
+    public void FourfoldTensionMovesTheRenderedFundamentalToTwiceTheFrequency()
     {
-        const double length = 0.65;
-        const double density = 0.0005;
-        const double tension = 70;
-        var baseFundamental = Math.Sqrt(tension / density) / (2 * length);
-        var doubledTensionFundamental = Math.Sqrt((tension * 2) / density) / (2 * length);
+        const int sampleRate = 48_000;
+        const double fundamentalHz = Math.Sqrt(70.0 / 0.0005) / (2 * 0.65);
+        var renderer = new PluckedStringRenderer();
+        var standard = renderer.Render(Create(tension: 70, pluck: 0.23));
+        var higherTension = renderer.Render(Create(tension: 280, pluck: 0.23));
 
-        Assert.Equal(Math.Sqrt(2), doubledTensionFundamental / baseFundamental, 10);
+        var standardAtFundamental = ProjectionMagnitude(standard.Samples.Span, sampleRate, fundamentalHz);
+        var higherAtExpectedFundamental = ProjectionMagnitude(higherTension.Samples.Span, sampleRate, fundamentalHz * 2);
+        var higherAtOldFundamental = ProjectionMagnitude(higherTension.Samples.Span, sampleRate, fundamentalHz);
+
+        Assert.True(standardAtFundamental > 0);
+        Assert.True(higherAtExpectedFundamental > higherAtOldFundamental * 20);
     }
 
     private static double ProjectionMagnitude(ReadOnlySpan<float> samples, int sampleRate, double frequencyHz)
