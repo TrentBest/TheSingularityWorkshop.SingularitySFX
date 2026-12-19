@@ -53,7 +53,7 @@ public sealed class PluckedStringInstrumentDefinitionTests
             new PluckedStringInstrumentDefinition("string.a", "1", 0.65, 70, 0.0005, 2, 1, 0.002));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             new PluckedStringInstrumentDefinition("string.a", "1", 0.65, 70, 0.0005, 2, 0.25, 0.002, 1.1));
-        Assert.Throws<ArgumentException>(() =>
+        Assert.Throws<ArgumentNullException>(() =>
             new PluckedStringInstrumentDefinition("string.a", "1", 0.65, 70, 0.0005, 2, 0.25, 0.002,
                 parameterProvenance: InstrumentParameterProvenance.Measured));
         Assert.Throws<ArgumentException>(() =>
