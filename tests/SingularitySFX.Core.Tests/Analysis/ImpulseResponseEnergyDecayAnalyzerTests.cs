@@ -28,7 +28,7 @@ public sealed class ImpulseResponseEnergyDecayAnalyzerTests
     [Fact]
     public void Analyze_UsesBackwardIntegratedEnergyAndIsMonotonic()
     {
-        var response = new AcousticImpulseResponse("synthetic.decay", 10,
+        var response = new AcousticImpulseResponse("synthetic.decay", 8_000,
             new float[] { 1.0f, 0.5f, 0.25f, 0.0f });
 
         var result = ImpulseResponseEnergyDecayAnalyzer.Analyze(response);
