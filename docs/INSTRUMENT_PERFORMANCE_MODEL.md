@@ -1,6 +1,6 @@
 # Instrument performance and acoustic source models
 
-> Status: staged domain design with executable ideal-string pluck and first-order circular struck-membrane renderers, plus a stream-driven plucked-string consumer. The current implementation supports deterministic sample-frame-timed string plucks and membrane hits. It does **not** implement gesture capture, device-to-control calibration/mapping, continuous interpolation, calibrated acoustic radiation, a complete drum kit, cymbal/snare-wire behavior, bowed-string behavior, live recording, or a complete performer engine.
+> Status: staged domain design with executable ideal-string pluck and first-order circular struck-membrane renderers, plus stream-driven consumers for both families. The current implementation supports deterministic sample-frame-timed string plucks and membrane strikes. It does **not** implement gesture capture, device-to-control calibration/mapping, continuous interpolation, calibrated acoustic radiation, a complete drum kit, cymbal/snare-wire behavior, bowed-string behavior, live recording, or a complete performer engine.
 
 ## The causal model
 
