@@ -56,7 +56,7 @@ The visitor should be able to walk among performers, inspect a part, solo/mute s
 
 ## Staged delivery
 
-1. **Drum voice foundation:** implement a first deterministic struck-membrane/percussion family with explicit parameters, instrument identity/revision, sample-frame hit events, validation, and analytical tests. Keep membrane modes distinct from cymbal/metal and noise/transient models.
+1. **Drum voice foundation — first membrane slice implemented:** `StruckMembranePerformance` and `StruckMembraneRenderer` now provide a deterministic offline circular-membrane modal response with Bessel-root frequencies, strike-position excitation, multiple sample-frame-timed hits, and focused analytical tests. It is a generic fixed-rim membrane model, not a calibrated drum, complete kit, cymbal, snare-wire, or live performance engine. Next add versioned instrument definitions and a stream-driven consumer, then distinct metallic/noise/transient families.
 2. **Instrument-control families:** extend the control contract with documented family-specific controls and render consumers; retain strict unknown-control rejection and schema compatibility.
 3. **Audio observation primitives:** add tested onset and pitch/frequency analysis on supplied offline signals, with explicit windows, frame mapping, uncertainty, and synthetic fixtures.
 4. **Take and observation contracts:** add immutable captured-take metadata and versioned analysis-result/proposal records; device acquisition itself remains host-owned.
