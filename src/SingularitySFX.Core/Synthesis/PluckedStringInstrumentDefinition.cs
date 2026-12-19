@@ -36,8 +36,9 @@ public sealed class PluckedStringInstrumentDefinition
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(instrumentId);
         ArgumentException.ThrowIfNullOrWhiteSpace(revision);
-        if (schemaVersion <= 0)
-            throw new ArgumentOutOfRangeException(nameof(schemaVersion));
+        if (schemaVersion != CurrentSchemaVersion)
+            throw new ArgumentOutOfRangeException(nameof(schemaVersion), schemaVersion,
+                $"Only schema version {CurrentSchemaVersion} is supported.");
         RequirePositiveFinite(speakingLengthMeters, nameof(speakingLengthMeters));
         RequirePositiveFinite(tensionNewtons, nameof(tensionNewtons));
         RequirePositiveFinite(linearDensityKilogramsPerMeter, nameof(linearDensityKilogramsPerMeter));
