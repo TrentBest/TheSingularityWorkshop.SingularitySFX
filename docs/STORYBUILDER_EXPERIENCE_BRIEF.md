@@ -14,7 +14,7 @@
 
 ## Opening cinematic
 
-**Premise:** The intended cinematic visitor journey is a quiet acoustic foundry: a source tone appears as a waveform; envelope, gain, modulation, and filter stages illuminate in sequence; the result becomes an inspectable PCM16 WAV artifact with a content digest. A second view reveals that physical propagation, device output, and creator publication belong to other specialist domains. The current static preview introduces the place and offers a selectable, source-grounded stage inspector plus a visitor-initiated browser reference render that emits a local PCM16 WAV and SHA-256 digest. The browser render mirrors declared stage equations but does not invoke the .NET core or claim cross-runtime byte parity; it is not yet the cinematic or a live device output.
+**Premise:** The intended cinematic visitor journey is a quiet acoustic foundry: a source tone appears as a waveform; envelope, gain, modulation, and filter stages illuminate in sequence; the result becomes an inspectable PCM16 WAV artifact with a content digest. A second view reveals that physical propagation, device output, and creator publication belong to other specialist domains. The current static preview introduces the place and offers a selectable, source-grounded stage inspector plus a visitor-initiated browser reference render that emits a local PCM16 WAV and SHA-256 digest. The browser render mirrors declared stage equations but does not invoke the .NET core or claim cross-runtime byte parity; it is not yet the cinematic or a live device output. The next presentation target is a Workshop-stack first-person Signal Foundry, not another conventional landing page.
 
 **Target duration:** 20–45 seconds for a future authored opening.
 
@@ -47,6 +47,10 @@ The normalized, versioned SFX control-stream contract and its first plucked-stri
 
 The analysis bench now includes a Hann-windowed modal projection primitive. A visitor-facing evidence station can show selected ideal-string mode frequencies and the signal's targeted projection magnitude/phase while clearly labeling the output as a projection rather than a measured peak or calibrated instrument result. This is a core analysis capability; the interactive station and its narrative placement remain StoryBuilder work.
 
+## First-person interaction and presentation direction
+
+FSM_UserIO's compile-verified first-person consumer provides the semantic split to preserve: `workshop.navigation.move`, `workshop.navigation.look`, and `workshop.navigation.inspect` remain separate intents; keyboard/touch can converge on movement; pointer look changes orientation independently; the host owns player/camera state, pitch bounds, inspection proximity, and observer snapshots; source loss clears held movement. The page adapter must preserve those semantics rather than making camera controls direct domain authority. Renderer owns observer-dependent representation policy, Visualize owns visualization/composition, and the host owns the actual browser/device presentation. The SingularityBunnies field station is a useful first-person interaction reference, but its exhibit documentation identifies an unfinished module boundary and an external Three.js renderer; neither should be copied as the Workshop production stack. A Signal Foundry FPS scene remains a planned presentation integration until it consumes the Workshop-owned runtime/rendering path and passes browser/device acceptance.
+
 ## Long-range experience direction — Virtual Recording Campus
 
 The Signal Foundry is the first station, not the whole destination. The intended larger experience is a **Virtual Recording Campus** where visitors can enter a dry reference room, recording booth, scoring stage, chamber room, or evidence-backed venue; assemble a simulated ensemble; perform a score; place microphones/listeners; and compare the same reproducible performance across spaces.
@@ -57,7 +61,7 @@ Architecture and fidelity gates: [Virtual Recording Campus architecture](VIRTUAL
 
 ## Navigation model
 
-- [ ] FPS / first-person — candidate future manifestation using the Workshop rendering/visualization stack; not implemented.
+- [ ] FPS / first-person — next presentation target using Renderer/Visualize and FSM_UserIO semantic navigation; not implemented or claimed. Do not copy Bunnies' external Three.js import map or its browser-only simulation as the production rendering path.
 - [x] Domain-specific controls — intended future sound-studio controls for source parameters, envelope, modulation, filters, and artifact inspection.
 - [x] Static / guided domain tour — implemented as the accessible `site/` preview; it is an explanatory stage inspector, not a live authoring tool.
 
@@ -144,7 +148,7 @@ The offline signal-processing slice now includes `SignalProcessorPipeline`: a fi
 
 - **Repository artifact:** `site/index.html` plus `site/assets/signal-foundry.css` and `site/assets/signal-foundry.js` provide a responsive static Signal Foundry preview with accessible stage selection and explicit implementation boundaries.
 - **What is interactive:** visitors select one of five signal-chain stages to inspect its purpose, implementation status, owning domain, and limitations. This includes an explanatory stage inspector and a browser-side reference renderer that produces a downloadable PCM16 WAV plus SHA-256 digest after an explicit click. It does not invoke the .NET core, claim byte-identical output, or play audio.
-- **Validation:** `scripts/validate_pages.py` checks local routes, assets, and HTML fragments. `.github/workflows/pages.yml` validates and uploads the Pages artifact only; it deliberately has no deployment job.
+- **Validation and publication:** `scripts/validate_pages.py` checks local routes, assets, and HTML fragments. `.github/workflows/pages.yml` validates/packages on pushes and pull requests. Public publication is available only through a manual `workflow_dispatch` on `development` with `deploy: true`, delegated to the pinned shared CiAi Pages deployment workflow. The gate is implemented; no public deployment is claimed.
 - **StoryBuilder canon:** Signal Foundry is proposed as a distinct specialist destination, not a room inside Creator Exchange. Canonical place/destination, route, scene/beat, map placement, and return passage remain pending StoryBuilder assignment. Do not mint parallel narrative IDs here.
 - **Build provenance:** each Pages artifact, CI, and Sith Policy run records the exact source revision in GitHub Actions. Consult the linked run before making a current-pass claim; no public deployment is implied.
 
