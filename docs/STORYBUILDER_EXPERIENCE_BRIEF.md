@@ -144,3 +144,6 @@ The offline signal-processing slice now includes `SignalProcessorPipeline`: a fi
 - **Validation:** `scripts/validate_pages.py` checks local routes, assets, and HTML fragments. `.github/workflows/pages.yml` validates and uploads the Pages artifact only; it deliberately has no deployment job.
 - **StoryBuilder canon:** Signal Foundry is proposed as a distinct specialist destination, not a room inside Creator Exchange. Canonical place/destination, route, scene/beat, map placement, and return passage remain pending StoryBuilder assignment. Do not mint parallel narrative IDs here.
 - **Build provenance:** each Pages artifact, CI, and Sith Policy run records the exact source revision in GitHub Actions. Consult the linked run before making a current-pass claim; no public deployment is implied.
+
+
+The plucked-string definition may include optional measurement context and parameter-specific standard uncertainties. These fields preserve the conditions and precision declared by an evidence source; they do not perform uncertainty propagation or upgrade the ideal-string solver's fidelity claim.
