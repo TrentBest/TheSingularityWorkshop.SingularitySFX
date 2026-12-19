@@ -122,3 +122,6 @@ A repository-owned static visitor experience now lives in `site/`. It introduces
 
 
 Instrument definitions can also carry optional measurement context (method, temperature, relative humidity, and setup description) and parameter-specific one-standard-deviation uncertainties in SI units. Missing context fields remain unknown rather than being inferred; uncertainty values are not tolerance limits. These evidence fields do not change the current ideal-string solver or claim acoustic calibration.
+
+
+The ideal-string fundamental-frequency uncertainty helper propagates declared one-standard-deviation uncertainties in speaking length, tension, and linear density using a first-order independent-input approximation. It deliberately returns no estimate when any required uncertainty is missing and does not claim to quantify solver or acoustic-model error.
