@@ -64,6 +64,17 @@ public sealed class PluckedStringInstrumentDefinitionTests
                 parameterProvenance: (InstrumentParameterProvenance)99));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void Constructor_RejectsUnsupportedSchemaVersions(int schemaVersion)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new PluckedStringInstrumentDefinition(
+                "string.a", "1", 0.65, 70, 0.0005, 2, 0.25, 0.002,
+                schemaVersion: schemaVersion));
+    }
+
     [Fact]
     public void ControlRenderer_RequiresStreamIdentityAndRevisionToMatchDefinition()
     {
