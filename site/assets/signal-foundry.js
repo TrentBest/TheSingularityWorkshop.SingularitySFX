@@ -1,3 +1,5 @@
+import { analyzeSpectrum } from "./signal-foundry-spectrum.mjs";
+
 const stages = {
   source: {
     kicker: "SOURCE GENERATION", title: "Begin with an explicit source.",
@@ -22,6 +24,12 @@ const stages = {
     description: "SignalProcessorPipeline snapshots named stages and executes them in order, preserving sample rate, channel count, and frame count while identifying a failing stage.",
     status: "IMPLEMENTED · TESTED", owner: "SINGULARITYSFX CORE",
     note: "This is an immutable offline sequence, not a live graph editor, plug-in host, or real-time scheduler."
+  },
+  analysis: {
+    kicker: "SPECTRAL ANALYSIS", title: "See the frequencies inside the signal.",
+    description: "The .NET SpectrumAnalyzer computes a bounded one-sided Hann-windowed radix-2 FFT, reporting DC-through-Nyquist frequency bins and window-corrected sinusoidal peak-amplitude estimates.",
+    status: "IMPLEMENTED · TESTED", owner: "SINGULARITYSFX CORE",
+    note: "The chart below is an independent browser-side reference calculation. It is not a call into .NET, a calibrated measurement, a spectrogram, or transcription."
   },
   encode: {
     kicker: "FINALIZED ARTIFACT", title: "Make the result portable.",
@@ -125,6 +133,8 @@ async function renderReferenceSignal() {
   samples=applyBiquad(samples,sampleRate,"high-pass",40,Math.SQRT1_2);
   samples=applyBiquad(samples,sampleRate,"band-pass",440,1);
   samples=applyBiquad(samples,sampleRate,"notch",60,2);
+  const spectrum=analyzeSpectrum(samples,sampleRate);
+  const peakBin=spectrum.bins.slice(1,-1).reduce((peak,bin)=>bin.peakAmplitude>peak.peakAmplitude?bin:peak,spectrum.bins[1]);
 
   const dataLength=frames*2, bytes=new ArrayBuffer(44+dataLength), view=new DataView(bytes);
   const ascii=(offset,value)=>{for(let i=0;i<value.length;i++)view.setUint8(offset+i,value.charCodeAt(i));};
@@ -140,7 +150,7 @@ async function renderReferenceSignal() {
   }
   const digestBytes=await crypto.subtle.digest("SHA-256",bytes);
   const digest=[...new Uint8Array(digestBytes)].map(x=>x.toString(16).padStart(2,"0")).join("");
-  return {blob:new Blob([bytes],{type:"audio/wav"}),digest,frames,bytes:bytes.byteLength,sampleRate};
+  return {blob:new Blob([bytes],{type:"audio/wav"}),digest,frames,bytes:bytes.byteLength,sampleRate,spectrum,peakBin};
 }
 let previousWaveUrl=null;
 const renderButton=document.querySelector("#render-signal");
@@ -160,6 +170,18 @@ if(renderButton) {
       document.querySelector("#render-frames").textContent=result.frames.toLocaleString();
       document.querySelector("#render-bytes").textContent=result.bytes.toLocaleString();
       document.querySelector("#render-digest").textContent=result.digest;
+      document.querySelector("#spectrum-peak").textContent=result.peakBin.frequencyHz.toFixed(1)+" Hz · "+result.peakBin.peakAmplitude.toFixed(3)+" peak";
+      document.querySelector("#spectrum-resolution").textContent="BIN SPACING "+result.spectrum.frequencyResolutionHz.toFixed(2)+" Hz";
+      document.querySelector("#spectrum-bin-count").textContent=result.spectrum.bins.length.toLocaleString()+" BINS";
+      const visibleBins=result.spectrum.bins.filter(bin=>bin.frequencyHz<=12000);
+      const maximum=Math.max(...visibleBins.map(bin=>bin.peakAmplitude),1e-12);
+      const step=Math.max(1,Math.floor(visibleBins.length/360));
+      const points=[];
+      for(let i=0;i<visibleBins.length;i+=step) {
+        const bin=visibleBins[i];
+        points.push((bin.frequencyHz/12000*720).toFixed(2)+","+(148-128*bin.peakAmplitude/maximum).toFixed(2));
+      }
+      document.querySelector("#spectrum-trace").setAttribute("points",points.join(" "));
       status.textContent="Specimen ready. Download is visitor initiated; no audio has been played.";
     } catch(error) {
       status.textContent="Reference render unavailable: "+(error?.message||String(error));
