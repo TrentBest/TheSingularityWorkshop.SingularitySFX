@@ -42,4 +42,24 @@ public static class PluckedStringFrequencyUncertainty
 
         return result;
     }
+
+    /// <summary>
+    /// Estimates the one-standard-deviation uncertainty of an ideal-string mode frequency.
+    /// For this model, mode n is exactly n times the fundamental, so its propagated
+    /// standard uncertainty scales by the same positive integer. Returns null when the
+    /// required fundamental-frequency parameter uncertainties are incomplete.
+    /// </summary>
+    public static double? EstimateModeStandardUncertaintyHz(
+        PluckedStringInstrumentDefinition definition,
+        int modeNumber)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        if (modeNumber <= 0)
+            throw new ArgumentOutOfRangeException(nameof(modeNumber), modeNumber,
+                "Mode number must be a positive integer.");
+
+        var fundamentalUncertainty = EstimateStandardUncertaintyHz(definition);
+        return fundamentalUncertainty is { } value ? modeNumber * value : null;
+    }
+
 }
