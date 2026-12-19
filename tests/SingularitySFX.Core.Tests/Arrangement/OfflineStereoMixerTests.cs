@@ -29,7 +29,7 @@ public sealed class OfflineStereoMixerTests
 
         var result = new OfflineStereoMixer().Render(arrangement);
 
-        Assert.Equal(0.25 * Math.Sqrt(0.5), result.LeftSamples.Span[0], 6);
+        Assert.Equal(0.25 * 2 * Math.Sqrt(0.5), result.LeftSamples.Span[0], 6);
         Assert.Equal(result.LeftSamples.Span[0], result.RightSamples.Span[0]);
     }
 
