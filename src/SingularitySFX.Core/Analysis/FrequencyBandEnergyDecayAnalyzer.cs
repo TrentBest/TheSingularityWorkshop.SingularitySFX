@@ -121,7 +121,9 @@ public static class FrequencyBandEnergyDecayAnalyzer
             if (!(totalEnergy > 0.0) || !double.IsFinite(totalEnergy))
                 throw new ArgumentException($"The {center:R} Hz band contains no finite measurable energy.", nameof(response));
 
-            var stride = Math.Max(1, (int)Math.Ceiling((double)samples.Length / MaximumPointsPerBand));
+            var stride = samples.Length <= MaximumPointsPerBand
+                ? 1
+                : Math.Max(1, (int)Math.Ceiling((double)(samples.Length - 1) / (MaximumPointsPerBand - 1)));
             var points = new List<ImpulseResponseEnergyDecayPoint>(
                 Math.Min(MaximumPointsPerBand, samples.Length));
             var remainingEnergy = 0.0;
