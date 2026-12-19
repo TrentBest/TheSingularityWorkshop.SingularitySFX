@@ -65,7 +65,7 @@ public sealed class StruckMembraneControlRendererTests
     [Fact]
     public void MeasuredAndCalibratedDefinitionsRequireEvidenceReferences()
     {
-        Assert.Throws<ArgumentException>(() => new StruckMembraneInstrumentDefinition(
+        Assert.Throws<ArgumentNullException>(() => new StruckMembraneInstrumentDefinition(
             "drumhead.floor-tom", "rev-1", 0.18, 500, 0.5, 0.7,
             parameterProvenance: InstrumentParameterProvenance.Measured));
         Assert.Throws<ArgumentException>(() => new StruckMembraneInstrumentDefinition(
