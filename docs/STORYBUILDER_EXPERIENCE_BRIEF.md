@@ -232,3 +232,10 @@ These results validate the tested source/build and Pages artifact workflow at th
 ## Consumer-owned Visualize export bridge — 2026-12-19
 
 The next technical bridge is being coordinated with Visualize in [issue #65](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/65). Visualize's root project is intentionally non-packable and has workspace-aware FSM_API/MicroBundleDomain project dependencies; its current exporter proof builds inside Visualize's own multi-repository CI workspace. SFX will keep its core independent and add a separately scoped consumer proof only when the minimum source-checkout/build recipe is reproducible. The target is an actual .NET SFX spectrum result driving Visualize geometry/material/frame data, exported by the C# frame exporter, then validated and manifested by Visualize's browser decoder/backend. The browser Analyze station remains an independent reference calculation until this bridge is proven; it must not be presented as live .NET output.
+
+
+## Frequency-band analysis milestone — 2026-12-19
+
+The offline analysis bench now has a second impulse-response view: `FrequencyBandEnergyDecayAnalyzer` computes independently filtered, backward-integrated decay curves for caller-selected center frequencies. Each band exposes its cutoffs, total filtered energy, original frame count, and explicit decimation stride. The current filter design is an implementation-defined Butterworth high-pass/low-pass cascade, not a standards-certified measurement filter bank. The result is descriptive and does not estimate RT60/EDT, validate a real venue, or replace Physics propagation.
+
+**Visitor-facing opportunity:** let a visitor compare a synthetic response's broad-band decay against selected low/mid/high bands, inspect the filter limits and point stride, and understand why one room response can behave differently across frequency. Keep every specimen labelled synthetic until rights-cleared measurements and calibration evidence are available. StoryBuilder continues to own the station's canonical destination/route/scene/beat/map/return identities; this repo creates none.
