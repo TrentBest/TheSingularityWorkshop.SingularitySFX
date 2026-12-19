@@ -49,4 +49,4 @@ The next SFX vertical slice must use the Visualize C# exporter with an SFX-owned
 
 ## StoryBuilder handoff
 
-Signal Foundry remains proposed as a distinct specialist destination, not a room inside Creator Exchange. StoryBuilder issue #21 has been updated with the source-backed Visualize path and the implemented navigation-to-view adapter. Canonical destination/place, route, scene/revision/beat IDs, map placement, and return passage remain StoryBuilder-owned and unassigned in this consumer repository.
+Signal Foundry remains proposed as a distinct specialist destination, not a room inside Creator Exchange. StoryBuilder issue #61 is the dedicated Signal Foundry / Virtual Recording Campus coordination thread; issue #21 is the broader Workshop-universe Pages and Experiences coordination parent. The source-backed Visualize path and implemented navigation-to-view adapter were reported in the dedicated #61 thread. Canonical destination/place, route, scene/revision/beat IDs, map placement, and return passage remain StoryBuilder-owned and unassigned in this consumer repository.
