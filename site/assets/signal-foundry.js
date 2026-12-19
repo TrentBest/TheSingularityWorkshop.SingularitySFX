@@ -27,9 +27,9 @@ const stages = {
   },
   analysis: {
     kicker: "SPECTRAL ANALYSIS", title: "See the frequencies inside the signal.",
-    description: "The .NET SpectrumAnalyzer computes a bounded one-sided Hann-windowed radix-2 FFT, reporting DC-through-Nyquist frequency bins and window-corrected sinusoidal peak-amplitude estimates.",
+    description: "The .NET analysis domain includes a bounded one-sided Hann-windowed radix-2 FFT plus full-band and caller-selected frequency-band impulse-response energy-decay analysis. Results preserve explicit frame/time coordinates and bounded output sizes.",
     status: "IMPLEMENTED · TESTED", owner: "SINGULARITYSFX CORE",
-    note: "The chart below is an independent browser-side reference calculation. It is not a call into .NET, a calibrated measurement, a spectrogram, or transcription."
+    note: "The visible chart is an independent browser-side FFT reference. The .NET decay analyzers are separately tested; neither the chart nor synthetic impulse fixtures are calibrated venue measurements, RT60/EDT estimates, or a room solver."
   },
   encode: {
     kicker: "FINALIZED ARTIFACT", title: "Make the result portable.",
