@@ -225,3 +225,8 @@ The current owner-maintained brief was checked against the `development` checkpo
 - [Pages Artifact #50445951163](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/50445951163) completed successfully.
 
 These results validate the tested source/build and Pages artifact workflow at that checkpoint. They do not establish a public Pages deployment, live device capture/playback, calibrated venue simulation, or a first-person Workshop-stack scene. StoryBuilder issue #61 remains the canonical narrative handoff; destination and return-passage IDs remain StoryBuilder-owned.
+
+
+## Consumer-owned Visualize export bridge — 2026-12-19
+
+The next technical bridge is being coordinated with Visualize in [issue #65](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/65). Visualize's root project is intentionally non-packable and has workspace-aware FSM_API/MicroBundleDomain project dependencies; its current exporter proof builds inside Visualize's own multi-repository CI workspace. SFX will keep its core independent and add a separately scoped consumer proof only when the minimum source-checkout/build recipe is reproducible. The target is an actual .NET SFX spectrum result driving Visualize geometry/material/frame data, exported by the C# frame exporter, then validated and manifested by Visualize's browser decoder/backend. The browser Analyze station remains an independent reference calculation until this bridge is proven; it must not be presented as live .NET output.
