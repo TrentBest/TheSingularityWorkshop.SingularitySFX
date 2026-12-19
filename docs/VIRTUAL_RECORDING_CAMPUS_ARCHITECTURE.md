@@ -22,6 +22,8 @@ A first signal-level acoustic slice now supplements those metadata contracts:
 
 This is still not a multichannel response renderer, a measured venue profile, a venue propagation solver, an orchestra, physical device capture, or a recording engine.
 
+The response kernel can now be inspected with `ImpulseResponseEnergyDecayAnalyzer`, which reports a Schroeder-style backward-integrated relative energy curve (dB) with frame-time mapping and a finite -120 dB floor. This complements the existing spectrum analyzer without claiming RT60/EDT estimation, octave-band decay, multichannel analysis, calibrated venue evidence, or a room solver. See [Impulse-response energy decay analysis](IMPULSE_RESPONSE_ENERGY_DECAY.md).
+
 ## Product vision
 
 SingularitySFX should grow beyond a tone generator into the Workshop's **Virtual Recording Campus**: a place where a creator can choose a recording environment, assemble a simulated ensemble, perform a score, position microphones and listeners, record the resulting signals, and compare the same performance across rooms.
