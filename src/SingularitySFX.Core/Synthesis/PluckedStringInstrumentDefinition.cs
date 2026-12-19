@@ -32,7 +32,9 @@ public sealed class PluckedStringInstrumentDefinition
         double defaultAmplitude = 1.0,
         InstrumentParameterProvenance parameterProvenance = InstrumentParameterProvenance.Estimated,
         string? provenanceReference = null,
-        int schemaVersion = CurrentSchemaVersion)
+        int schemaVersion = CurrentSchemaVersion,
+        InstrumentMeasurementContext? measurementContext = null,
+        InstrumentParameterUncertainty? parameterUncertainty = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(instrumentId);
         ArgumentException.ThrowIfNullOrWhiteSpace(revision);
@@ -73,6 +75,8 @@ public sealed class PluckedStringInstrumentDefinition
         DefaultAmplitude = defaultAmplitude;
         ParameterProvenance = parameterProvenance;
         ProvenanceReference = provenanceReference;
+        MeasurementContext = measurementContext;
+        ParameterUncertainty = parameterUncertainty;
     }
 
     public string InstrumentId { get; }
@@ -87,6 +91,8 @@ public sealed class PluckedStringInstrumentDefinition
     public double DefaultAmplitude { get; }
     public InstrumentParameterProvenance ParameterProvenance { get; }
     public string? ProvenanceReference { get; }
+    public InstrumentMeasurementContext? MeasurementContext { get; }
+    public InstrumentParameterUncertainty? ParameterUncertainty { get; }
 
     /// <summary>Creates a render request using this definition's physical parameters and defaults.</summary>
     public PluckedStringPerformance CreatePerformance(
