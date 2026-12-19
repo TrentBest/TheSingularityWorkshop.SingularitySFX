@@ -63,7 +63,7 @@ The instrument model transforms excitation into vibration and then into a radiat
 
 The output boundary must say what it represents: e.g. a normalized source waveform at a declared reference point, a pressure-like signal with calibrated units, or an illustrative synthesized signal. Do not call arbitrary float samples “sound pressure” without units and calibration.
 
-**Current plucked-string output is dimensionless relative displacement**, not calibrated pressure, acceleration, bridge velocity, or a physically radiated acoustic waveform. Its modal behavior is a testable first approximation, not a validated instrument replica.
+**Current plucked-string output is dimensionless relative displacement**, not calibrated pressure, acceleration, bridge velocity, or a physically radiated acoustic waveform. Its modal behavior is a testable first approximation, not a validated instrument replica. The focused renderer tests now also project the generated signal against analytically predicted modal frequencies: a fourfold tension change must move the fundamental to twice its prior frequency, and a centered pluck must suppress the even modes implied by the ideal-string excitation equation. These are model-consistency tests, not measured-instrument validation.
 
 Source models should expose meaningful controls and measurable behavior: pitch/partials, attack and decay, sustain/release, transient response, spectral evolution, damping, directivity where supported, and energy bounds. Model revisions, solver version, parameter set, calibration source and deterministic seed belong in render provenance.
 
