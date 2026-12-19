@@ -1,12 +1,12 @@
 # CreatorNetwork integration evidence
 
-**Status date:** 2026-12-18 (integration pin refresh in progress)  
-**Next verified SingularitySFX source pin:** [`0815610c272538e10a158c0378c426eb17bb0c13f18ad4775a816cff54af32e1`](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/commit/0815610c272538e10a158c0378c426eb17bb0c13f18ad4775a816cff54af32e1) (specialist .NET 10 CI and Sith Policy passed; CreatorNetwork integration verification is pending)  
-**CreatorNetwork integration source checkpoint:** [`1585fe1fb27e8d5526d2f5a19df0550163f1bcd1`](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/commit/1585fe1fb27e8d5526d2f5a19df0550163f1bcd1)
+**Status date:** 2026-12-18  
+**Pinned SingularitySFX source revision:** [`60ee8490294638ee2ebbdf1e2bc25bb1442ea85217800234c9f691a08465a75a`](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/commit/60ee8490294638ee2ebbdf1e2bc25bb1442ea85217800234c9f691a08465a75a)  
+**Verified CreatorNetwork source checkpoint:** [`7215f8fefc94154c3de4c5a3e53bbadc64068c5a`](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/commit/7215f8fefc94154c3de4c5a3e53bbadc64068c5a)
 
 ## Verified vertical slice
 
-CreatorNetwork's integration test invokes the actual SingularitySFX implementation and exercises this complete local authoring handoff:
+CreatorNetwork's source-pinned integration test invokes the actual SingularitySFX implementation and exercises this local authoring handoff:
 
 ```text
 SineToneRenderer
@@ -20,42 +20,41 @@ SineToneRenderer
       → NotchFilterProcessor
   → Pcm16WaveEncoder
   → finalized mono PCM16 RIFF/WAVE artifact
-  → Creator Node media upload
+  → local Creator Node media upload
   → independent download and byte/SHA-256 verification
   → immutable CreatorProjectRevision with specialist operation/version lineage
   → idempotent commit replay and project-history read-back
 ```
 
-The integration test is [SfxToCreatorProjectRevisionTests.cs](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/blob/development/tests/CreatorNetwork.SingularitySFX.Integration.Tests/SfxToCreatorProjectRevisionTests.cs). Its refreshed version uses the pinned `SignalProcessorPipeline` and asserts the exact source revision in operation lineage, verifies artifact metadata/digest, retries the same commit, and downloads stored bytes through a fresh consumer read. The updated CreatorNetwork workflow and test are now queued for verification; the earlier successful run only proves the previous pin.
+The integration test is [SfxToCreatorProjectRevisionTests.cs](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/blob/development/tests/CreatorNetwork.SingularitySFX.Integration.Tests/SfxToCreatorProjectRevisionTests.cs). It verifies the pinned source revision in operation lineage, artifact metadata/digest, idempotent commit replay, and independently downloaded stored bytes.
 
-## Verification
+## Exact-head verification
 
-- [SingularitySFX CI #49978654327](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978654327) — passed on the exact pinned source revision, including the notch-filter response/validation tests.
-- [SingularitySFX Sith Policy #49978654303](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978654303) — passed on the exact pinned source revision.
-- [CreatorNetwork CI #49978708722](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/actions/runs/49978708722) — passed on CreatorNetwork checkpoint `1585fe1`, including the pinned SingularitySFX core tests and the expanded real integration test. The workflow verified the exact SFX source pin before building and testing.
-- [CreatorNetwork Pages artifact #49978881380](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/actions/runs/49978881380) — artifact validation/upload passed; the separate deployment job was skipped by its manual gate.
+At CreatorNetwork source checkpoint `7215f8fefc94154c3de4c5a3e53bbadc64068c5a`:
 
-These are checkpoint-specific results. They do not validate later commits automatically.
+- [.NET 10 CI #50428628574](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/actions/runs/50428628574) — passed.
+- [Sith Policy #50428628559](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/actions/runs/50428628559) — passed.
+- [Pages artifact #50428628748](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/actions/runs/50428628748) — passed.
+- [CiAi evidence #50428628570](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork/actions/runs/50428628570) — passed.
+
+The integration workflow pins SFX source revision `60ee8490294638ee2ebbdf1e2bc25bb1442ea85217800234c9f691a08465a75a`. Later documentation-only SFX commits do not change the source code at that pin. These results are checkpoint-specific and do not validate later CreatorNetwork commits automatically.
 
 ## Trust and ownership boundary
 
 This proof is deliberately local and bounded:
 
 - The CreatorNetwork test host replaces the access policy with a permissive **test fixture** and supplies a test owner scope. Neither is production authentication or authorization.
-- CreatorNetwork owns creator projects, immutable revisions, publication, provenance, and the finalized-media handoff.
+- CreatorNetwork owns creator projects, immutable revisions, publication, provenance, and finalized-media handoff.
 - SingularitySFX owns sound synthesis, envelope processing, gain, modulation, filtering, and audio encoding.
 - The SHA-256 digest establishes byte integrity only. It does not establish creator identity, ownership, license, redistribution permission, or audience authorization.
-- No recording/capture, live playback, real-time scheduling, production device adapter, remote Creator Node, public hosting, or independent-provider federation is demonstrated.
+- The verified path is offline WAV → local Creator Node → immutable project revision → byte/digest read-back. It does not demonstrate ingestion of the new performance-control stream, MyVR/device capture, live playback, real-time scheduling, remote Creator Node, public hosting, or provider federation.
 
 ## Next domain increments
 
-The new candidate pin `0815610c272538e10a158c0378c426eb17bb0c13f18ad4775a816cff54af32e1` includes the separately tested `TremoloProcessor`, `LowPassFilterProcessor`, `HighPassFilterProcessor`, `BandPassFilterProcessor`, and `NotchFilterProcessor`. Low-pass and high-pass use second-order biquads with cutoff in hertz and dimensionless Q (default Butterworth Q = 1/√2); all filters validate their bounded frequency/Q contracts, preserve sample rate and frame count, reject non-finite output, and do not mutate input. The notch processor's exact-head CI and Sith checks passed in runs [#49978654327](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978654327) and [#49978654303](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/49978654303). CreatorNetwork's refreshed workflow pins this source revision and its updated integration test invokes all of these processors through the ordered pipeline before PCM16 encoding; the new exact-head integration run is pending.
+1. Extend the integration contract only when a concrete instrument-performance artifact is finalized and its metadata/provenance semantics are explicit; do not silently reinterpret raw controller or pose input as a media artifact.
+2. Keep real-time capture, monitoring, playback, and scheduling behind host-owned adapters with explicit authorization and lifecycle contracts.
+3. Extend channel-layout/sample-format metadata before adding multichannel or alternate encoders.
+4. Extend the CreatorNetwork handoff only through a separately reviewed trusted-host authentication/authorization contract. Do not move creator revision or publication ownership into SingularitySFX.
+5. Keep the verified local artifact-to-revision proof independent of any future public publishing workflow.
 
-1. Keep expanding the offline signal-processing vocabulary through small, composable, unit-tested operations with explicit parameter units and bounded inputs.
-2. Establish explicit processor ordering and a composable offline processing graph before advertising general DSP graph capabilities; the current processors are individually composable but no general graph API is implemented.
-3. Define channel-layout and sample-format metadata before adding multichannel or alternate encoders.
-4. Keep recording/device I/O and scheduling behind host-owned adapters.
-5. Build venue profiles from attributable, licensed measurement data; do not describe a profile as validated room simulation until source/receiver propagation and measured-response comparisons exist.
-6. Extend the CreatorNetwork handoff only through a separately reviewed trusted-host authentication/authorization contract. Do not move creator revision or publication ownership into SingularitySFX.
-
-StoryBuilder owns the canonical Creator Exchange destination and visitor journey. The current coordination request asks StoryBuilder to assign or explicitly defer the destination, route/place, scene/beat identities, map placement, and return passage in its destination register and Repository Experience Roster. Consume StoryBuilder's canonical IDs; do not mint parallel narrative canon. See [StoryBuilder issue #21](https://github.com/TrentBest/StoryBuilder/issues/21) and the [SingularitySFX Repository Experience Brief](STORYBUILDER_EXPERIENCE_BRIEF.md).
+StoryBuilder owns canonical narrative destinations and visitor continuity. SingularitySFX proposes a distinct Signal Foundry destination; it is not assumed to be a room inside Creator Exchange. Canonical destination/place, route, scene/beat, map placement, and return-passage IDs remain StoryBuilder decisions. Consume assigned canonical IDs; do not mint parallel narrative canon. See [StoryBuilder issue #21](https://github.com/TrentBest/StoryBuilder/issues/21) and the [SingularitySFX Repository Experience Brief](STORYBUILDER_EXPERIENCE_BRIEF.md).
