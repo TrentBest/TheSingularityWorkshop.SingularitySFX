@@ -124,4 +124,7 @@ A repository-owned static visitor experience now lives in `site/`. It introduces
 Instrument definitions can also carry optional measurement context (method, temperature, relative humidity, and setup description) and parameter-specific one-standard-deviation uncertainties in SI units. Missing context fields remain unknown rather than being inferred; uncertainty values are not tolerance limits. These evidence fields do not change the current ideal-string solver or claim acoustic calibration.
 
 
+`ModalProjectionAnalyzer` now projects a rendered signal onto selected ideal-string mode frequencies derived from a versioned instrument definition. It applies a Hann window and reports the expected mode frequency, normalized projection magnitude, phase, and analysis timebase. This is a targeted-frequency projection—not a spectral peak search, mode-isolation guarantee, or proof of measured acoustic behavior; other components and finite-window leakage can contribute to the projection.
+
+
 The ideal-string fundamental-frequency uncertainty helper propagates declared one-standard-deviation uncertainties in speaking length, tension, and linear density using a first-order independent-input approximation. It deliberately returns no estimate when any required uncertainty is missing and does not claim to quantify solver or acoustic-model error.
