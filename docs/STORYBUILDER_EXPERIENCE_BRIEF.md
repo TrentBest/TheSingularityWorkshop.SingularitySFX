@@ -212,3 +212,14 @@ The core now has a first executable, offline composition operation: immutable sa
 Canonical narrative and visitor-route coordination is tracked in [StoryBuilder issue #61 — The Signal Foundry and Virtual Recording Campus](https://github.com/TrentBest/StoryBuilder/issues/61). StoryBuilder owns canonical destination/place/route/scene/beat identities and the Workshop return passage; this repository must not mint parallel canonical IDs. The handoff connects [SingularitySFX #4](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/issues/4), [SingularitySFX #5](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/issues/5), the verified offline artifact path into [CreatorNetwork](https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork), and Hermit's creator-assistant work in [Hermit #13](https://github.com/TrentBest/TheSingularityWorkshop.Hermit/issues/13).
 
 The Signal Foundry is the first proposed destination; the Virtual Recording Campus is a staged future district. The browser reference render, offline .NET pipeline, local CreatorNetwork integration, first-person navigation boundary, and future Workshop-stack 3D scene must remain separately classified. No live audio device, production capture/playback, calibrated venue simulation, full orchestra, or public deployment may be implied without exact evidence.
+
+
+## Exact-head verification refresh — 2026-12-18
+
+The current owner-maintained brief was checked against the `development` checkpoint that includes StoryBuilder coordination issue #61: [commit `733b39216464433eb301d597e092976d386b9fc63e3e39fbeea93337023ffcef`](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/commit/733b39216464433eb301d597e092976d386b9fc63e3e39fbeea93337023ffcef). At that exact source revision:
+
+- [SingularitySFX CI #50445950812](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/50445950812) completed successfully.
+- [Sith Policy #50445950770](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/50445950770) completed successfully.
+- [Pages Artifact #50445951163](https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/actions/runs/50445951163) completed successfully.
+
+These results validate the tested source/build and Pages artifact workflow at that checkpoint. They do not establish a public Pages deployment, live device capture/playback, calibrated venue simulation, or a first-person Workshop-stack scene. StoryBuilder issue #61 remains the canonical narrative handoff; destination and return-passage IDs remain StoryBuilder-owned.
