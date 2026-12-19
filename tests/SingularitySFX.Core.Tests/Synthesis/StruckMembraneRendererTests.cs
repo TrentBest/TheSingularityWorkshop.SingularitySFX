@@ -23,7 +23,7 @@ public sealed class StruckMembraneRendererTests
     {
         var rendered = new StruckMembraneRenderer().Render(Create(frame: 1200));
         Assert.All(rendered.Samples.Span[..1200].ToArray(), sample => Assert.Equal(0f, sample));
-        Assert.True(rendered.Samples.Span[1201..].ToArray().Any(sample => sample != 0f));
+        Assert.Contains(rendered.Samples.Span[1201..].ToArray(), sample => sample != 0f);
     }
 
     [Fact]
