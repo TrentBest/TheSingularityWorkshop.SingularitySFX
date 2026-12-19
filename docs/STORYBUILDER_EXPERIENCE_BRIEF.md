@@ -44,6 +44,9 @@ A versioned `PluckedStringInstrumentDefinition` now captures the physical parame
 
 The normalized, versioned SFX control-stream contract and its first plucked-string consumer are implemented. The consumer demonstrates exact-frame triggers, persistent normalized controls and deterministic overlapping plucks. MyVR capture, calibration UI, ghost coach, continuous control interpolation, full instrument solvers, spatial audio, recording, and live audience infrastructure are not implemented.
 
+
+The analysis bench now includes a Hann-windowed modal projection primitive. A visitor-facing evidence station can show selected ideal-string mode frequencies and the signal's targeted projection magnitude/phase while clearly labeling the output as a projection rather than a measured peak or calibrated instrument result. This is a core analysis capability; the interactive station and its narrative placement remain StoryBuilder work.
+
 ## Long-range experience direction — Virtual Recording Campus
 
 The Signal Foundry is the first station, not the whole destination. The intended larger experience is a **Virtual Recording Campus** where visitors can enter a dry reference room, recording booth, scoring stage, chamber room, or evidence-backed venue; assemble a simulated ensemble; perform a score; place microphones/listeners; and compare the same reproducible performance across spaces.
