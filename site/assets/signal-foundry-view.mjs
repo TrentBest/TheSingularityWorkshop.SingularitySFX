@@ -85,9 +85,15 @@ export function createFoundryVisualizerView(state, viewport, options = {}) {
     0, 0, near * far / (near - far), 0
   ];
 
+  // Canonicalize IEEE-754 negative zero at the serialization boundary so
+  // equivalent identity transforms have stable, language-neutral snapshots.
+  const canonicalizeZero = values => values.map(value => Object.is(value, -0) ? 0 : value);
+  const canonicalViewMatrix = canonicalizeZero(viewMatrix);
+  const canonicalProjectionMatrix = canonicalizeZero(projectionMatrix);
+
   return Object.freeze({
     observerPosition: Object.freeze(eye),
-    viewMatrix: Object.freeze(viewMatrix),
-    projectionMatrix: Object.freeze(projectionMatrix)
+    viewMatrix: Object.freeze(canonicalViewMatrix),
+    projectionMatrix: Object.freeze(canonicalProjectionMatrix)
   });
 }
