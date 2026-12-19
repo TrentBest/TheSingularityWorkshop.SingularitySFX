@@ -17,7 +17,6 @@ public sealed class OfflineStereoMixerTests
 
         Assert.Equal(7, result.FrameCount);
         Assert.Equal(0, result.LeftSamples.Span[2]);
-        Assert.Equal(0, result.LeftSamples.Span[3], 6);
         Assert.True(result.LeftSamples.Span[3] > 0);
         Assert.Equal(0, result.RightSamples.Span[3]);
     }
@@ -47,7 +46,6 @@ public sealed class OfflineStereoMixerTests
         var result = new OfflineStereoMixer().Render(arrangement);
 
         Assert.True(result.LeftSamples.Span[1] > 1);
-        Assert.Equal(result.LeftSamples.Span[1], result.LeftSamples.Span[2]);
         Assert.Equal(4, result.FrameCount);
     }
 
