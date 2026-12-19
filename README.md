@@ -49,7 +49,7 @@ The first executable vertical slice now exists on `development`:
 
 This remains a deliberately bounded offline synthesis-and-encoding slice with a small set of independently testable processors—not a DAW, recording engine, general synthesis graph, full DSP suite, spatial renderer, venue simulator, or production device adapter. Repeatability is verified for identical requests in the same test environment; cross-runtime bit-identical floating-point output is not claimed. No audio file capture, persistent asset store, live playback, or real-time scheduling is implemented.
 
-The exact CreatorNetwork artifact-to-project-revision proof, dependency pin, checkpoint-specific CI evidence, trust boundary, and next integration gates are recorded in [CreatorNetwork integration evidence](docs/CREATORNETWORK_INTEGRATION.md). This is a local test-host proof, not production authorization or public media hosting.
+`PluckedStringFrequencyUncertainty` propagates independent small standard uncertainties in speaking length, tension and linear density to the ideal-string fundamental and selected modal frequencies. Modal uncertainty scales with the positive integer mode number in this ideal model. Incomplete parameter uncertainty returns no estimate; correlated-input effects, solver discrepancy and acoustic fidelity are not represented.\n\nThe exact CreatorNetwork artifact-to-project-revision proof, dependency pin, checkpoint-specific CI evidence, trust boundary, and next integration gates are recorded in [CreatorNetwork integration evidence](docs/CREATORNETWORK_INTEGRATION.md). This is a local test-host proof, not production authorization or public media hosting.
 
 ## Domain boundaries across the Workshop
 
