@@ -103,6 +103,12 @@ This is a proposed engineering order, not a claim about musical priority. It beg
 - **Receiver response:** source/receiver identity and pose, response format, channel mapping, sample rate, solver/data provenance, fidelity and validation evidence.
 - **Take:** immutable references to the score/performance, instrument/source revisions, stage layout, venue/solver response, receiver rig, mix graph and output artifacts.
 
+## Modal projection evidence
+
+`ModalProjectionAnalyzer` computes a Hann-windowed single-frequency projection at caller-selected ideal-string mode frequencies derived from a versioned `PluckedStringInstrumentDefinition`. Each result reports mode number, expected frequency, projection magnitude in the input signal's sample units, phase, frame count, and sample rate. Requests must use unique supported mode numbers, and every requested frequency must remain strictly below Nyquist. At least three finite input frames are required.
+
+This operation is deliberately a targeted projection, not a spectral peak estimator or a mode-separation algorithm. Finite observation windows, decay, inharmonic content, noise, and other signal components can affect the result. It does not infer physical parameters, certify that a mode exists, align recordings, estimate solver discrepancy, or validate acoustic radiation. Pair it with explicit signal provenance and independent reference measurements when making instrument claims.
+
 ## Acceptance tests
 
 Every first-family implementation should prove:
