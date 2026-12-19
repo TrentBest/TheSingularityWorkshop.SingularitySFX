@@ -26,7 +26,7 @@ Ordinary pushes and pull requests never deploy. The reusable workflow is pinned 
 
 The deployment gate is now available, but the current visitor experience is not yet the requested FPS immersive destination. Before treating it as presentation-ready:
 
-- Implement a first-person Signal Foundry scene using the Workshop-owned Renderer/Visualize/runtime path; do not introduce a third-party rendering engine.
+- Implement a first-person Signal Foundry scene using the Workshop-owned Renderer/Visualize/runtime path; the existing [Visualize Soldier Field WebGPU runner](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/tree/development/samples/SoldierField/WebGpuRunner) is a procedural-geometry/observer-API reference, while [FSM_UserIO's first-person consumer](https://github.com/TrentBest/FSM_UserIO/tree/development/samples/FirstPersonInteractionHostSample) supplies the semantic move/look/inspect split. Neither is yet an end-to-end SFX FPS host. Do not introduce a third-party rendering engine.
 - Use FSM_UserIO-style separate move, look, and inspect semantics. The host owns camera/player state, proximity checks, and input-loss cleanup.
 - Preserve keyboard, pointer, touch, accessibility, reduced-motion, and sound-off paths; do not require a visitor to click merely to keep the simulation alive.
 - Make signal/instrument evidence inspectable diegetically: select a source, trigger a control stream, inspect a pluck response, and compare model projections without presenting a projection as a measured spectral peak.
