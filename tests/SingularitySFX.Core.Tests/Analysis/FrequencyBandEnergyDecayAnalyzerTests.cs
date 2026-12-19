@@ -40,7 +40,7 @@ public sealed class FrequencyBandEnergyDecayAnalyzerTests
     [Fact]
     public void Analyze_DecimatesLongCurvesWithoutLosingFrameTimeCoordinates()
     {
-        var samples = new float[FrequencyBandEnergyDecayAnalyzer.MaximumPointsPerBand + 100];
+        var samples = new float[FrequencyBandEnergyDecayAnalyzer.MaximumPointsPerBand * 2];
         samples[0] = 1.0f;
         var response = new AcousticImpulseResponse("synthetic.long", 48_000, samples);
 
@@ -48,7 +48,7 @@ public sealed class FrequencyBandEnergyDecayAnalyzerTests
         var band = Assert.Single(result.Bands);
 
         Assert.True(band.FrameStride > 1);
-        Assert.True(band.Points.Count <= FrequencyBandEnergyDecayAnalyzer.MaximumPointsPerBand + 1);
+        Assert.True(band.Points.Count <= FrequencyBandEnergyDecayAnalyzer.MaximumPointsPerBand);
         Assert.Equal(response.FrameCount - 1, band.Points[^1].FrameIndex);
         Assert.Equal((double)band.Points[^1].FrameIndex / response.SampleRateHz,
             band.Points[^1].TimeSeconds, 12);
