@@ -18,6 +18,16 @@
  <div class="cinema-caption" aria-live="polite" id="cinema-caption">THE SHOP IS OPEN</div>
 </section>
 <section class="shop-intro" id="shop"><div><p class="eyebrow">WELCOME TO THE FLOOR</p><h2>Not a catalog.<br>A place to play.</h2></div><p>Pick up an instrument, try a few sounds, layer ideas, and head into the booth when you want to capture something. No account is needed to experiment.</p></section>
+<section class="lighting-studio" id="lighting" aria-labelledby="lighting-title">
+ <div class="lighting-copy"><p class="eyebrow">ROOM CONTROL / LIGHT DESIGN</p><h2 id="lighting-title">Set the <em>mood.</em></h2><p>Take the lighting desk. Warm the room, cool it down, or paint the shop in your own color. Your choice changes the atmosphere across the shop.</p></div>
+ <div class="lighting-console" aria-label="Music shop lighting console">
+  <div class="console-head"><span>ATMOSPHERE CONTROL</span><span class="console-live"><i></i> LIVE</span></div>
+  <div class="light-preview" id="light-preview"><span>YOUR ROOM · YOUR COLOR</span></div>
+  <div class="light-controls"><label for="mood-color">Color</label><input id="mood-color" type="color" value="#e9a45b" aria-label="Choose room lighting color"><label for="mood-intensity">Intensity <output id="mood-intensity-value">55%</output></label><input id="mood-intensity" type="range" min="0" max="100" value="55"></div>
+  <div class="light-presets" role="group" aria-label="Lighting presets"><button type="button" data-light-preset="amber" aria-pressed="true">After hours</button><button type="button" data-light-preset="blue">Blue note</button><button type="button" data-light-preset="violet">Velvet</button><button type="button" data-light-preset="rose">Neon rose</button><button type="button" data-light-preset="daylight">Daylight</button></div>
+  <p class="console-readout" id="lighting-status" role="status">AFTER HOURS · AMBER / 55%</p>
+ </div>
+</section>
 <section class="instrument-room" id="instruments">
  <div class="section-head"><div><p class="eyebrow">01 / THE INSTRUMENT FLOOR</p><h2>Find your sound.</h2></div><p>These first instruments are playable browser prototypes. Activate any control to create sound; your browser's audio engine starts only after your interaction.</p></div>
  <div class="instrument-grid">
