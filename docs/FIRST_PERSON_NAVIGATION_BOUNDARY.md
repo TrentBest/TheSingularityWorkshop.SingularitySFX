@@ -15,7 +15,7 @@ These browser modules are consumer/host code. They do not instantiate the C# `Se
 
 Visualize `development` currently exposes the reusable browser-side frame path at exact source revision:
 
-`6115fb538fe4a681d00831edcd5b063d8725b70d`
+`57eae23c1b0e2844c7b8b09c69780fcd6a7a7e4a`
 
 - `VisualizerFrameSubmissionExporter.Export` emits the versioned `visualize.browser-submission.v1` JSON envelope from a Visualizer frame, resource provider, and source provenance.
 - `browser-submission.mjs` validates the envelope and returns a detached, deeply immutable snapshot.
