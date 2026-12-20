@@ -5,6 +5,8 @@ on:
     branches: [development]
     paths:
       - "site/**"
+      - "src/**"
+      - "samples/**"
       - "docs/**"
       - "tests/browser/**"
       - "scripts/validate_pages.py"
