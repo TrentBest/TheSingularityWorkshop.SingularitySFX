@@ -16,6 +16,62 @@ public sealed class MultiReceiverConvolutionRendererTests
             Amplitude: 1.0,
             PhaseRadians: Math.PI / 2.0));
 
+    private static AcousticPropagationRequest PropagationRequest()
+    {
+        var frame = new AcousticCoordinateFrame("stage-v1", "metre", "+Y", "right");
+        var provenance = new AcousticDataProvenance(
+            "Synthetic test fixture", "1", "CC0-1.0", "Generated in tests", true, true);
+        var venue = new AcousticVenueProfile(
+            "venue.test", 1, "Test Room", AcousticFidelity.Illustrative, frame, provenance);
+        var rig = new AcousticMicrophoneRig("rig.test",
+        [
+            new AcousticMicrophone("mic.left", "Test omni", "omnidirectional",
+                new AcousticPosition(-1, 1, 0), new AcousticPosition(0, 0, 1), 0),
+            new AcousticMicrophone("mic.right", "Test omni", "omnidirectional",
+                new AcousticPosition(1, 1, 0), new AcousticPosition(0, 0, 1), 1)
+        ]);
+        return new AcousticPropagationRequest(
+            "source.test", new AcousticPosition(0, 1, 0), 80, 1, venue, rig);
+    }
+
+    [Fact]
+    public void Render_WithPropagationRequestRequiresExactReceiverIdentityAndChannelCoverage()
+    {
+        var request = PropagationRequest();
+        var response = new AcousticImpulseResponse("synthetic.unit", 32_000, new float[] { 1.0f });
+        var result = _renderer.Render(request, Source(),
+        [
+            new AcousticReceiverResponse("mic.right", 1, response),
+            new AcousticReceiverResponse("mic.left", 0, response)
+        ]);
+
+        Assert.Equal(new[] { "mic.left", "mic.right" },
+            result.Channels.Select(channel => channel.MicrophoneId));
+        Assert.Equal(new[] { 0, 1 }, result.Channels.Select(channel => channel.ChannelIndex));
+    }
+
+    [Fact]
+    public void Render_WithPropagationRequestRejectsMissingUnexpectedOrMisroutedResponses()
+    {
+        var request = PropagationRequest();
+        var response = new AcousticImpulseResponse("synthetic.unit", 32_000, new float[] { 1.0f });
+
+        Assert.Throws<ArgumentException>(() => _renderer.Render(request, Source(),
+        [
+            new AcousticReceiverResponse("mic.left", 0, response)
+        ]));
+        Assert.Throws<ArgumentException>(() => _renderer.Render(request, Source(),
+        [
+            new AcousticReceiverResponse("mic.left", 0, response),
+            new AcousticReceiverResponse("mic.unknown", 1, response)
+        ]));
+        Assert.Throws<ArgumentException>(() => _renderer.Render(request, Source(),
+        [
+            new AcousticReceiverResponse("mic.left", 1, response),
+            new AcousticReceiverResponse("mic.right", 0, response)
+        ]));
+    }
+
     [Fact]
     public void Render_ProducesIndependentReceiverChannelsInChannelOrder()
     {
