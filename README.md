@@ -171,3 +171,8 @@ This is the first executable composition/mix operation, not yet a DAW: there is 
 ## Frequency-band impulse-response analysis
 
 `FrequencyBandEnergyDecayAnalyzer` adds caller-selected, independently filtered frequency-band decay curves for bounded mono impulse responses. It uses cascaded second-order Butterworth high-pass/low-pass sections, reports each band's center and cutoff frequencies plus total filtered energy, and computes backward-integrated relative-energy curves. Results preserve source frame/time coordinates while explicitly decimating long curves to a bounded point count. The analyzer is capped at 12 bands and 1,048,576 response frames. These are implementation-defined descriptive analysis filters, not standards-certified octave-band measurements, RT60/EDT estimates, calibrated venue measurements, or a room solver. See [Frequency-band energy decay](docs/FREQUENCY_BAND_ENERGY_DECAY.md).
+
+
+## SFX → Visualize consumer bridge
+
+A separate .NET 10 sample now takes an actual `SpectrumAnalyzer` result, maps it to bounded indexed bar geometry, builds a Visualize frame, and exports it through `VisualizerFrameSubmissionExporter.Export`. A dedicated workflow checks out pinned Visualize/FSM_API/MicroBundleDomain revisions, validates the resulting envelope with Visualize's immutable browser decoder, runs upstream browser contract tests, and uploads the C# frame artifact. This is a real SFX-to-Visualize exporter/decoder handoff; it does not yet render that exact artifact to browser pixels or replace the independent browser-side reference chart. See [SFX → Visualize spectrum bridge](docs/SFX_VISUALIZE_SPECTRUM_BRIDGE.md) and [Visualize browser frame integration](docs/VISUALIZE_BROWSER_FRAME_INTEGRATION.md).
