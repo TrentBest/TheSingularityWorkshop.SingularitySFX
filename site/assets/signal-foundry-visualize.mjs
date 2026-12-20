@@ -2,6 +2,7 @@ import { parseVisualizerBrowserSubmission } from "../vendor/visualize/browser-su
 import { createVisualizerWebGpuBackend } from "../vendor/visualize/browser-webgpu-backend.mjs";
 import {
   applyFoundryNavigationIntent,
+  createFoundryInspectIntent,
   createFoundryLookIntent,
   createFoundryMoveIntent,
   createFoundryNavigationState,
@@ -98,6 +99,35 @@ function drawScene() {
   return result;
 }
 
+const workstationStations = Object.freeze({
+  "synthesis-bench": Object.freeze({ position: Object.freeze([-3.5, 0.58, -3.2]), title: "Synthesis bench" }),
+  "instrument-response-bench": Object.freeze({ position: Object.freeze([0, 0.58, -3.2]), title: "Instrument response bench" }),
+  "acoustic-analysis-bench": Object.freeze({ position: Object.freeze([3.5, 0.58, -3.2]), title: "Acoustic analysis bench" })
+});
+
+function inspectNearestStation() {
+  const nearest = Object.entries(workstationStations)
+    .map(([id, station]) => ({
+      id,
+      station,
+      distance: Math.hypot(
+        navigation.position[0] - station.position[0],
+        navigation.position[1] - station.position[1],
+        navigation.position[2] - station.position[2]
+      )
+    }))
+    .sort((a, b) => a.distance - b.distance)[0];
+  const intent = createFoundryInspectIntent(nearest.id, "keyboard", "foundry-inspect");
+  const result = applyFoundryNavigationIntent(navigation, intent, {
+    stations: workstationStations,
+    inspectRadius: 2.5
+  });
+  drawScene();
+  report(status.textContent + "\\n" + (result.feedback.kind === "accepted"
+    ? nearest.station.title + " selected. This station is a scene interaction stub; its specialist tool is not yet wired."
+    : "Move closer to a workstation before inspecting it."));
+}
+
 function stopMovement() {
   pressed.clear();
   if (animationFrame) cancelAnimationFrame(animationFrame);
@@ -153,6 +183,11 @@ renderButton.addEventListener("click", async () => {
 
 canvas.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
+  if (key === "e" && !event.repeat) {
+    event.preventDefault();
+    if (backend) inspectNearestStation();
+    return;
+  }
   if (!["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) return;
   event.preventDefault();
   pressed.add(key);
