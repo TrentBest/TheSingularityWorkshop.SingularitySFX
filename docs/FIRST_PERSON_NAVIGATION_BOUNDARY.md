@@ -57,6 +57,6 @@ Both .NET CI and Pages artifact validation execute these browser contract tests.
 3. Consume StoryBuilder's selected, revision-pinned authored-scene-beat manifest after canonical Signal Foundry identities are assigned.
 4. Add accessible touch/gamepad alternatives and stronger input-source lifecycle coverage.
 5. Expand Visualize's transport when the campus requires retained-image composition or richer vertex/material data.
-No local canonical StoryBuilder IDs are minted here.
+No local canonical StoryBuilder IDs are minted here. The C# scene's numeric entity IDs are fixture-local Visualize identities only.
 
 This is a rendered, bounded first-person room specimen—not yet a Physics-collision-aware campus, device/VR adapter, complete WebGPU renderer, instrument runtime, or public Pages deployment.
