@@ -97,6 +97,23 @@ public sealed class SparsePropagationKernelFactoryTests
     }
 
     [Fact]
+    public void Evidence_RejectsNullSparseTapEntries()
+    {
+        var request = Request();
+        var channels = new[]
+        {
+            new AcousticPropagationChannelEvidence("mic.left", 0, request.SourceId,
+                "mic.left", "room.test", 343d, [null!]),
+            new AcousticPropagationChannelEvidence("mic.right", 1, request.SourceId,
+                "mic.right", "room.test", 343d,
+                [new AcousticPropagationTapEvidence("direct", 1d, 0d, 0.5d)])
+        };
+
+        Assert.Throws<ArgumentException>(() => new AcousticPropagationEvidence(
+            request, "Physics.FirstOrderRoomImpulseResponse", "1", "room.geometry.r1", channels));
+    }
+
+    [Fact]
     public void CreateReceiverResponses_RejectsDelayBeyondTenSecondKernelLimit()
     {
         var request = Request();
