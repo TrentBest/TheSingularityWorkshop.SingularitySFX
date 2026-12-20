@@ -71,7 +71,7 @@ try {
   const renderStatus = await page.locator("#visualize-spectrum-status").textContent();
   assert.ok(renderStatus?.startsWith("PIXEL SUBMISSION SENT TO HOST WEBGPU QUEUE"),
     "SFX WebGPU rendering failed: " + renderStatus);
-  assert.match(renderStatus, /source: singularitysfx\.spectrum-analysis @ revision 1/);
+  assert.match(renderStatus, /source: singularitysfx\.spectrum-analysis @ revision 2/);
   assert.match(renderStatus, /draw calls: 4 · indices: 1554/);
   assert.match(renderStatus, /geometry uploads: 4/);
   assert.deepEqual(pageErrors, [], "The Signal Foundry browser host raised an uncaught page error.");
