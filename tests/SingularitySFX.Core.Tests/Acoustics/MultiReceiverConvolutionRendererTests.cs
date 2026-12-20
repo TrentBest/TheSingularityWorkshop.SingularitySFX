@@ -55,6 +55,27 @@ public sealed class MultiReceiverConvolutionRendererTests
     }
 
     [Fact]
+    public void Render_IsRepeatableForIdenticalSourceAndReceiverResponses()
+    {
+        var source = Source();
+        var receivers = new[]
+        {
+            new AcousticReceiverResponse("left", 0,
+                new AcousticImpulseResponse("synthetic.left", 32_000, new float[] { 1.0f, 0.25f, 0.1f })),
+            new AcousticReceiverResponse("right", 1,
+                new AcousticImpulseResponse("synthetic.right", 32_000, new float[] { 0.5f, 0.0f, 0.2f, 0.1f }))
+        };
+
+        var first = _renderer.Render(source, receivers);
+        var second = _renderer.Render(source, receivers);
+
+        Assert.Equal(first.FrameCount, second.FrameCount);
+        for (var channel = 0; channel < first.ChannelCount; channel++)
+            Assert.Equal(first.Channels[channel].Signal.Samples.ToArray(),
+                second.Channels[channel].Signal.Samples.ToArray());
+    }
+
+    [Fact]
     public void Render_RejectsDuplicateMicrophoneAndChannelIdentity()
     {
         var response = new AcousticImpulseResponse("synthetic.unit", 32_000, new float[] { 1.0f });
