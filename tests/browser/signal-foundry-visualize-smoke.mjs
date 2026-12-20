@@ -64,12 +64,12 @@ try {
   await renderButton.click();
   await page.waitForFunction(() => {
     const status = document.querySelector("#visualize-spectrum-status")?.textContent ?? "";
-    return status.startsWith("PIXEL SUBMISSION SENT TO HOST WEBGPU QUEUE") ||
-      status.startsWith("SFX frame render unavailable:");
+    return status.startsWith("SIGNAL FOUNDRY ROOM / HOST WEBGPU") ||
+      status.startsWith("SFX room render unavailable:");
   }, null, { timeout: 30000 });
 
   const renderStatus = await page.locator("#visualize-spectrum-status").textContent();
-  assert.ok(renderStatus?.startsWith("PIXEL SUBMISSION SENT TO HOST WEBGPU QUEUE"),
+  assert.ok(renderStatus?.startsWith("SIGNAL FOUNDRY ROOM / HOST WEBGPU"),
     "SFX WebGPU rendering failed: " + renderStatus);
   assert.match(renderStatus, /source: singularitysfx\.spectrum-analysis @ revision 3/);
   assert.match(renderStatus, /draw calls: 8 · indices: 1788/);
