@@ -61,6 +61,36 @@ public sealed record RenderedTakeManifest
         RenderedAudioSha256 = ComputeMultichannelDigest(rendered);
     }
 
+    /// <summary>
+    /// Creates a take manifest with an attached, reproducible fingerprint of the
+    /// propagation solver inputs and per-receiver sparse path responses.
+    /// </summary>
+    public RenderedTakeManifest(
+        RecordingSessionManifest session,
+        AcousticPropagationRequest propagationRequest,
+        RenderedSignal source,
+        MultiChannelRenderedSignal rendered,
+        AcousticPropagationEvidence propagationEvidence)
+        : this(session, propagationRequest, source, rendered)
+    {
+        ArgumentNullException.ThrowIfNull(propagationEvidence);
+        if (propagationEvidence.SourceId != propagationRequest.SourceId ||
+            propagationEvidence.VenueId != propagationRequest.VenueId ||
+            propagationEvidence.VenueVersion != propagationRequest.VenueVersion ||
+            propagationEvidence.MicrophoneRigId != propagationRequest.MicrophoneRigId ||
+            propagationEvidence.CoordinateFrameId != propagationRequest.CoordinateFrame.Id ||
+            propagationEvidence.Channels.Count != propagationRequest.Receivers.Count)
+            throw new ArgumentException(
+                "Propagation evidence must describe the exact source, venue, frame, rig, and receiver layout in the request.",
+                nameof(propagationEvidence));
+
+        PropagationSolverId = propagationEvidence.SolverId;
+        PropagationSolverRevision = propagationEvidence.SolverRevision;
+        RoomGeometryRevision = propagationEvidence.RoomGeometryRevision;
+        PropagationRoomId = propagationEvidence.RoomId;
+        PropagationEvidenceSha256 = propagationEvidence.EvidenceSha256;
+    }
+
     public string SessionId { get; }
     public int SessionVersion { get; }
     public string ScoreRevision { get; }
@@ -75,6 +105,16 @@ public sealed record RenderedTakeManifest
     public int ChannelCount { get; }
     public string SourceSignalSha256 { get; }
     public string RenderedAudioSha256 { get; }
+    /// <summary>Solver identity recorded by optional propagation evidence.</summary>
+    public string? PropagationSolverId { get; private set; }
+    /// <summary>Solver revision recorded by optional propagation evidence.</summary>
+    public string? PropagationSolverRevision { get; private set; }
+    /// <summary>Room geometry revision recorded by optional propagation evidence.</summary>
+    public string? RoomGeometryRevision { get; private set; }
+    /// <summary>Physics room identity recorded by optional propagation evidence.</summary>
+    public string? PropagationRoomId { get; private set; }
+    /// <summary>SHA-256 fingerprint of the request, solver metadata, and sparse response paths.</summary>
+    public string? PropagationEvidenceSha256 { get; private set; }
 
     private static string ComputeSignalDigest(RenderedSignal signal)
     {
