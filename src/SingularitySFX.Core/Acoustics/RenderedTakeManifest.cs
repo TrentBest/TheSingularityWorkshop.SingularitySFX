@@ -93,7 +93,7 @@ public sealed record RenderedTakeManifest
         AppendInt32(hash, signal.ChannelCount);
         foreach (var channel in signal.Channels.OrderBy(channel => channel.ChannelIndex))
         {
-            var id = Encoding.UTF8.GetBytes(channel.MicrophoneId);
+            var id = System.Text.Encoding.UTF8.GetBytes(channel.MicrophoneId);
             AppendInt32(hash, id.Length);
             hash.AppendData(id);
             AppendInt32(hash, channel.ChannelIndex);
