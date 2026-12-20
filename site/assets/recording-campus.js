@@ -59,4 +59,4 @@ $("#audition").addEventListener("click",async()=>{
   $("#status").textContent="Auditioning the same generated tone through two independent synthetic response paths. Browser audio only.";
  }catch(error){$("#status").textContent="Could not audition: "+error.message;}
 });
-refresh();
+refresh();refreshKernel();
