@@ -98,6 +98,7 @@ function drawScene() {
     "SIGNAL FOUNDRY ROOM / HOST WEBGPU\n" +
     "source: " + result.sourceId + " @ revision " + result.sourceRevision + "\n" +
     "draw calls: " + result.drawCalls + " · indices: " + result.indexCount + "\n" +
+    "geometry uploads: " + result.geometryUploadCount + "\n" +
     "observer: " + navigation.position.map(value => value.toFixed(2)).join(", ") +
     " · yaw " + navigation.yawDegrees.toFixed(1) + "° · pitch " + navigation.pitchDegrees.toFixed(1) + "°\n" +
     "WASD / arrows move · drag to look · click canvas to focus. Presentation bounds only; collision is not yet connected to Physics."
