@@ -37,11 +37,11 @@ The concrete consumer bridge is implemented in [SFX → Visualize spectrum bridg
 - The generated envelope is validated unchanged by Visualize's browser submission parser.
 - A dedicated SFX workflow checks out exact Visualize/FSM_API/MicroBundleDomain revisions, builds the consumer, validates the generated envelope, runs upstream browser contract tests, and uploads the artifact.
 
-This is no longer merely a proposed consumer contract or a hand-authored envelope. It is a C# SFX-owned frame export plus browser decoder contract gate. A successful exact-head workflow is still required before claiming validation for any particular SFX commit. The workflow does not yet open a browser to render this specific SFX artifact to pixels.
+This is no longer merely a proposed consumer contract or a hand-authored envelope. It is a C# SFX-owned frame export plus browser decoder contract gate. The Signal Foundry Pages packaging job now regenerates the frame from the same pinned source graph, includes the exact pinned Visualize browser modules, and exposes a visitor-initiated WebGPU station that loads the generated envelope and submits it through the actual browser backend to a canvas. This is browser manifestation of the SFX-owned frame; automated pixel readback/hash evidence remains a separate future gate.
 
 ## Evidence classification and limitations
 
-Visualize's broader browser pixel smoke uses headless Chromium with SwiftShader/software WebGPU. That is software-adapter pixel evidence, not physical-GPU validation, GPU timing, or a performance claim. The new SFX bridge workflow runs the upstream browser submission/backend contract tests but does not currently produce SFX-specific browser pixel evidence.
+Visualize's broader browser pixel smoke uses headless Chromium with SwiftShader/software WebGPU. That is software-adapter pixel evidence, not physical-GPU validation, GPU timing, or a performance claim. The SFX bridge CI job runs the upstream browser submission/backend contract tests. The Pages visitor station provides browser/device rendering when the visitor explicitly activates it; CI does not yet capture SFX-specific canvas pixels or compare a readback hash.
 
 The Signal Foundry spectrum chart on the visitor site remains an independent browser-side reference specimen. It is not a live .NET analyzer result. The C# artifact proves the real domain-to-exporter handoff; it is not yet wired into the static visitor page or a live FPS campus.
 
