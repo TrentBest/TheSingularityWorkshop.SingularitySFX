@@ -1,6 +1,6 @@
 # Signal Foundry first-person navigation and Visualize boundary
 
-**Status:** A first rendered spatial room specimen and host-owned camera interaction are now connected to the pinned Visualize WebGPU backend. The visitor can move within authored presentation bounds and look by dragging. Physics collision, station ray interaction, and StoryBuilder scene-manifest consumption remain unimplemented.
+**Status:** A first rendered spatial room specimen and host-owned camera interaction are now connected to the pinned Visualize WebGPU backend. The visitor can move within authored presentation bounds, look by dragging, and inspect a nearby workstation with the proximity-gated E action. Physics collision, station ray interaction, and StoryBuilder scene-manifest consumption remain unimplemented.
 
 ## Implemented host-side contracts
 
