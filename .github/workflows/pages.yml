@@ -62,13 +62,61 @@ jobs:
         with:
           node-version: 22
 
+      - name: Checkout pinned Visualize source
+        uses: actions/checkout@v4
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Visualize
+          ref: 57eae23c1b0e2844c7b8b09c69780fcd6a7a7e4a
+          path: VisualizeSource
+
+      - name: Checkout pinned FSM_API source
+        uses: actions/checkout@v4
+        with:
+          repository: TrentBest/FSM_API
+          ref: cee81bdc095edd940334d6e229f01e145a63d905
+          path: VisualizeSource/FSM_API
+
+      - name: Checkout pinned MicroBundleDomain source
+        uses: actions/checkout@v4
+        with:
+          repository: TrentBest/TheSingularityWorkshop.MicroBundleDomain
+          ref: fdd45a1ba460b246b673c18d43534aa5aa4dabb3
+          path: TheSingularityWorkshop.MicroBundleDomain
+
+      - name: Set up .NET 10 for the real SFX frame producer
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the real .NET SFX spectrum and export through Visualize
+        env:
+          WorkshopUseRepositorySources: "true"
+          WorkshopSourceRoot: ${{ github.workspace }}
+        run: >-
+          dotnet run
+          --project samples/VisualizeSpectrumBridge/VisualizeSpectrumBridge.csproj
+          --configuration Release
+          --
+          site/assets/singularitysfx-spectrum.visualize.json
+
+      - name: Package the pinned Visualize browser manifestation modules
+        run: |
+          set -euo pipefail
+          mkdir -p site/vendor/visualize
+          cp VisualizeSource/samples/ArrayFirstWorkload/WebGpuRunner/browser-submission.mjs site/vendor/visualize/
+          cp VisualizeSource/samples/ArrayFirstWorkload/WebGpuRunner/browser-webgpu-backend.mjs site/vendor/visualize/
+          test -s site/assets/singularitysfx-spectrum.visualize.json
+          test -s site/vendor/visualize/browser-submission.mjs
+          test -s site/vendor/visualize/browser-webgpu-backend.mjs
+
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
 
       - name: Validate browser module syntax
-        run: node --check site/assets/signal-foundry.js && node --check site/assets/signal-foundry-navigation.mjs && node --check site/assets/signal-foundry-view.mjs
+        run: node --check site/assets/signal-foundry.js && node --check site/assets/signal-foundry-navigation.mjs && node --check site/assets/signal-foundry-view.mjs && node --check site/assets/signal-foundry-visualize.mjs
 
       - name: Test semantic navigation and Visualize view adapter
         run: node --test tests/browser/signal-foundry-navigation.test.mjs tests/browser/signal-foundry-view.test.mjs
