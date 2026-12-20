@@ -14,7 +14,7 @@ The consumer project proves a real domain result can cross the Visualize boundar
 2. `SpectrumAnalyzer` computes a 16,384-point Hann-windowed FFT from that signal.
 3. The consumer maps 256 consecutive non-DC spectrum bins to 256 bounded rectangular bars (1,024 vertices and 1,536 indices). It adds a floor, rear wall, two side walls, and three separately identified workstation solids. The resulting frame contains eight ordered draw commands, eight geometry resources, and 1,788 total indices. Bar heights are normalized against the largest selected peak; the source analysis result is not mutated.
 4. The consumer creates a real `VisualizerGeometry`, `VisualizerMaterial`, `VisualizerFrame`, resource catalog, and source provenance, then calls `VisualizerFrameSubmissionExporter.Export`.
-5. The generated `visualize.browser-submission.v1` JSON is passed unchanged to Visualize's `parseVisualizerBrowserSubmission` validator. The workflow asserts SFX source identity/revision, four ordered draw/entity identities, expected spectrum and station geometry dimensions, and the immutable parsed snapshot.
+5. The generated `visualize.browser-submission.v1` JSON is passed unchanged to Visualize's `parseVisualizerBrowserSubmission` validator. The workflow asserts SFX source identity/revision, eight ordered draw/entity identities, expected room-solid and spectrum-display geometry dimensions, and the immutable parsed snapshot.
 6. The same workflow runs Visualize's upstream browser submission and WebGPU backend contract tests.
 
 The exported envelope is retained as a GitHub Actions artifact. The artifact is an actual C# SFX-to-Visualize frame submission, not hand-authored JSON or the browser-only reference FFT.
