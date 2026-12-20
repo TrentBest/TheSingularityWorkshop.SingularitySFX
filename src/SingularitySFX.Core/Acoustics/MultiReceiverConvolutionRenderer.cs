@@ -1,0 +1,90 @@
+namespace SingularitySFX.Core.Acoustics;
+
+/// <summary>
+/// Associates one receiver identity/channel with the response measured or modeled
+/// at that receiver. The response remains position-specific; this is not interpolation.
+/// </summary>
+public sealed record AcousticReceiverResponse
+{
+    public AcousticReceiverResponse(string microphoneId, int channelIndex, AcousticImpulseResponse response)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(microphoneId);
+        if (channelIndex < 0)
+            throw new ArgumentOutOfRangeException(nameof(channelIndex));
+        ArgumentNullException.ThrowIfNull(response);
+        MicrophoneId = microphoneId;
+        ChannelIndex = channelIndex;
+        Response = response;
+    }
+
+    public string MicrophoneId { get; }
+    public int ChannelIndex { get; }
+    public AcousticImpulseResponse Response { get; }
+}
+
+/// <summary>An immutable, channel-indexed offline render from one source signal.</summary>
+public sealed class MultiChannelRenderedSignal
+{
+    private readonly IReadOnlyList<RenderedChannel> _channels;
+
+    internal MultiChannelRenderedSignal(int sampleRateHz, IEnumerable<RenderedChannel> channels)
+    {
+        SampleRateHz = sampleRateHz;
+        var snapshot = channels.OrderBy(channel => channel.ChannelIndex).ToArray();
+        if (snapshot.Length == 0)
+            throw new ArgumentException("At least one rendered channel is required.", nameof(channels));
+        if (snapshot.Any(channel => channel.Signal.SampleRateHz != sampleRateHz))
+            throw new ArgumentException("All rendered channels must use the declared sample rate.", nameof(channels));
+        if (snapshot.Select(channel => channel.ChannelIndex).Distinct().Count() != snapshot.Length ||
+            snapshot.Select(channel => channel.MicrophoneId).Distinct(StringComparer.Ordinal).Count() != snapshot.Length)
+            throw new ArgumentException("Rendered microphone IDs and channel indices must be unique.", nameof(channels));
+        if (snapshot.Any(channel => channel.Signal.FrameCount != snapshot[0].Signal.FrameCount))
+            throw new ArgumentException("All rendered channels must have identical frame alignment.", nameof(channels));
+        _channels = Array.AsReadOnly(snapshot);
+    }
+
+    public int SampleRateHz { get; }
+    public int ChannelCount => _channels.Count;
+    public int FrameCount => _channels[0].Signal.FrameCount;
+    public IReadOnlyList<RenderedChannel> Channels => _channels;
+}
+
+/// <summary>One receiver's rendered signal and stable microphone/channel identity.</summary>
+public sealed record RenderedChannel(string MicrophoneId, int ChannelIndex, SingularitySFX.Core.Synthesis.RenderedSignal Signal);
+
+/// <summary>
+/// Applies one independently supplied mono response per receiver to a shared mono
+/// source. This performs response application only: no propagation, interpolation,
+/// channel mixing, normalization, or sample-rate conversion is inferred.
+/// </summary>
+public sealed class MultiReceiverConvolutionRenderer
+{
+    private readonly OfflineConvolutionRenderer _monoRenderer = new();
+
+    public MultiChannelRenderedSignal Render(
+        SingularitySFX.Core.Synthesis.RenderedSignal source,
+        IEnumerable<AcousticReceiverResponse> receiverResponses)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(receiverResponses);
+        var receivers = receiverResponses.ToArray();
+        if (receivers.Length == 0 || receivers.Any(receiver => receiver is null))
+            throw new ArgumentException("At least one non-null receiver response is required.", nameof(receiverResponses));
+        if (receivers.Select(receiver => receiver.MicrophoneId).Distinct(StringComparer.Ordinal).Count() != receivers.Length)
+            throw new ArgumentException("Each microphone ID must appear exactly once.", nameof(receiverResponses));
+        if (receivers.Select(receiver => receiver.ChannelIndex).Distinct().Count() != receivers.Length)
+            throw new ArgumentException("Each output channel index must appear exactly once.", nameof(receiverResponses));
+        if (receivers.Any(receiver => receiver.Response.SampleRateHz != source.SampleRateHz))
+            throw new ArgumentException("Every receiver response must match the source sample rate.", nameof(receiverResponses));
+
+        var rendered = receivers
+            .OrderBy(receiver => receiver.ChannelIndex)
+            .Select(receiver => new RenderedChannel(
+                receiver.MicrophoneId,
+                receiver.ChannelIndex,
+                _monoRenderer.Render(source, receiver.Response)))
+            .ToArray();
+
+        return new MultiChannelRenderedSignal(source.SampleRateHz, rendered);
+    }
+}
