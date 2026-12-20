@@ -234,3 +234,19 @@ Until independently implemented and tested, this repository does not claim a liv
 `FrequencyBandEnergyDecayAnalyzer` adds independently filtered decay curves for caller-selected center frequencies. The current implementation uses cascaded second-order Butterworth high-pass and low-pass sections to define each requested fractional-octave band, then backward-integrates filtered squared energy. It reports center/cutoff frequencies, per-band energy, source frame count, explicit point stride, and immutable time/decibel samples. Work is bounded to 12 bands and 1,048,576 source frames; curves are decimated to a bounded display/analysis point count without inventing interpolated samples.
 
 This is a useful comparison axis alongside full-band energy decay and FFT magnitude: it shows how the chosen signal's decay differs across selected spectral regions. It is not an RT60/EDT estimator, a standards-certified octave/third-octave filter bank, calibrated venue measurement, noise-compensated regression, multichannel analysis, or a physical room model. Filter transient behavior remains part of the result. See [Frequency-band energy decay](FREQUENCY_BAND_ENERGY_DECAY.md).
+
+
+## Sparse Physics path taps to sampled SFX kernels
+
+The current Physics v1 result is a sparse set of ideal arrivals, not a sampled PCM impulse response. SFX now has an explicit host-neutral conversion path:
+
+- `SparsePropagationKernelFactory.CreateReceiverResponses(evidence, sampleRateHz)` converts each evidence channel into one mono `AcousticImpulseResponse`, preserving microphone ID and channel index.
+- Integer-sample arrivals deposit their pressure gain in that sample. Fractional-sample arrivals use deterministic two-sample linear interpolation: a delay at sample position `n + f` contributes `gain * (1 - f)` at `n` and `gain * f` at `n + 1`.
+- Overlapping paths sum into the same FIR samples. The complete response tail is retained. The kernel is bounded by the existing ten-second response limit; sample rates remain 8–192 kHz.
+- `MultiReceiverConvolutionRenderer.Render(request, source, evidence)` verifies the exact request fingerprint, converts all receiver kernels, validates exact receiver/channel coverage, then renders independent channels with shared tail alignment.
+
+This is deliberately a simple, explicit interpolation policy, not a claim of ideal band-limited fractional delay. Linear interpolation has frequency-dependent magnitude/phase error; higher-order or band-limited delay filters can be introduced later behind a versioned policy after reference tests. The current Physics taps are frequency-independent real gains, so this conversion does not model frequency-dependent materials, air absorption, diffraction, diffuse/late reverberation, or microphone directivity.
+
+The source waveform is interpreted at the Physics source reference distance; path gains are applied as dimensionless pressure ratios. SFX does not silently convert the source's declared dB SPL into digital full scale. A future calibrated source-level mapping must define the digital reference, headroom, and unit conversion explicitly.
+
+The conversion and end-to-end render tests use generated synthetic taps only. They prove deterministic kernel construction, fractional delay distribution, channel identity, request binding, and bounded behavior—not agreement with measured room impulse responses or solver physical accuracy.
