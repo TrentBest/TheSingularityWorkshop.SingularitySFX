@@ -136,7 +136,7 @@ jobs:
         run: echo "Validated and uploaded the exact-source Signal Foundry Pages artifact."
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true
+    if: github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true))
     needs: validate-and-package
     permissions:
       pages: write
