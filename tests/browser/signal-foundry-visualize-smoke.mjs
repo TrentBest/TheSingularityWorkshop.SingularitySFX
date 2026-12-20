@@ -59,7 +59,7 @@ try {
   page.on("pageerror", error => pageErrors.push(error.message));
   await page.goto("http://127.0.0.1:8766/site/index.html#dotnet-visualize", { waitUntil: "networkidle" });
 
-  const renderButton = page.getByRole("button", { name: "Manifest .NET spectrum frame" });
+  const renderButton = page.getByRole("button", { name: "Enter Signal Foundry room" });
   assert.equal(await renderButton.isVisible(), true, "The Signal Foundry WebGPU station is missing.");
   await renderButton.click();
   await page.waitForFunction(() => {
@@ -80,9 +80,13 @@ try {
   const movedStatus = await page.locator("#visualize-spectrum-status").textContent();
   assert.match(movedStatus, /observer: 0\.00, 1\.65, 4\./,
     "WASD input did not move the host-owned camera into the room.");
-  await page.mouse.move(600, 500);
+  const canvasBounds = await page.locator("#sfx-visualize-surface").boundingBox();
+  assert.ok(canvasBounds, "The WebGPU room canvas has no visible bounds.");
+  const pointerX = canvasBounds.x + canvasBounds.width / 2;
+  const pointerY = canvasBounds.y + canvasBounds.height / 2;
+  await page.mouse.move(pointerX, pointerY);
   await page.mouse.down();
-  await page.mouse.move(640, 500, { steps: 3 });
+  await page.mouse.move(pointerX + 40, pointerY, { steps: 3 });
   await page.mouse.up();
   assert.match(await page.locator("#visualize-spectrum-status").textContent(), /yaw 7\./,
     "Pointer drag did not update the host-owned camera yaw.");
