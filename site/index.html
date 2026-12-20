@@ -66,7 +66,7 @@
         </div>
         <p class="digest-line">BROWSER ARTIFACT SHA-256 <code id="render-digest">—</code></p>
         <p class="detail-note">Beyond the browser FFT reference, the .NET analysis domain also includes full-band impulse-response energy decay and bounded, caller-selected frequency-band decay curves. Those analyzers preserve source-frame timing and expose their limits; they do not claim RT60/EDT or standards-certified room measurement. <a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/blob/development/docs/FREQUENCY_BAND_ENERGY_DECAY.md">Inspect the frequency-band analysis contract ↗</a></p>
-        <p class="detail-note">A separate .NET consumer now maps a real <code>SpectrumAnalyzer</code> result into Visualize geometry and exports a provenance-bearing frame with Visualize's C# exporter. Its pinned exporter-to-browser validation is running in CI; this visitor chart remains the independent browser reference and is not yet rendering that SFX frame. <a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/blob/development/docs/SFX_VISUALIZE_SPECTRUM_BRIDGE.md">Inspect the SFX → Visualize bridge ↗</a></p>
+        <p class="detail-note">A separate .NET consumer now maps a real <code>SpectrumAnalyzer</code> result into Visualize geometry and exports a provenance-bearing frame with Visualize's C# exporter. Its pinned exporter-to-browser validation now passes in CI, and the separate WebGPU station below manifests that exact generated SFX frame. This visitor chart remains an independent browser reference. <a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/blob/development/docs/SFX_VISUALIZE_SPECTRUM_BRIDGE.md">Inspect the SFX → Visualize bridge ↗</a></p>
       </div>
     </section>
     <section class="section" id="dotnet-visualize">
@@ -75,7 +75,7 @@
         <canvas id="sfx-visualize-surface" width="1280" height="720" aria-label="WebGPU manifestation of the .NET-generated SFX spectrum bars"></canvas>
         <div class="render-actions"><button id="render-dotnet-spectrum" type="button">Manifest .NET spectrum frame</button><a id="visualize-spectrum-source" class="download-link" hidden>Inspect C# frame producer ↗</a></div>
         <p id="visualize-spectrum-status" class="render-status" aria-live="polite">Ready to load the generated .NET spectrum frame. WebGPU is requested only after you activate the button.</p>
-        <p class="detail-note">The Pages packaging workflow generates this JSON from the pinned SFX/Visualize source graph and includes the exact Visualize browser modules at their reviewed revision. This is a browser WebGPU submission, not a claim of physical-GPU performance or a full immersive campus. If WebGPU is unavailable, the independent browser reference spectrum above remains available.</p>
+        <p class="detail-note">The Pages packaging workflow generates this JSON from the pinned SFX/Visualize source graph and includes the exact Visualize browser modules at their reviewed revision. CI also opens this station in headless Chromium with SwiftShader, verifies SFX provenance and draw diagnostics, and captures a PNG. This is software-WebGPU evidence—not physical-GPU performance, native buffer readback, or a full immersive campus. If WebGPU is unavailable, the independent browser reference spectrum above remains available.</p>
       </div>
     </section>
     <section class="section domain-section" id="domain">
