@@ -1,7 +1,8 @@
 let audioContext;
 let synthCutoff=1800;
 let mediaStream=null;
-let mediaRecorder=null;\nlet recordingDestination=null;
+let mediaRecorder=null;
+let recordingDestination=null;
 let chunks=[];
 let takeUrl=null;
 let recordingStarted=0;
@@ -9,7 +10,8 @@ let clockHandle=null;
 let elapsedSeconds=0;
 const $=selector=>document.querySelector(selector);
 function getAudioContext(){const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)throw new Error("Web Audio is not supported by this browser.");audioContext??=new AudioCtor();if(audioContext.state==="suspended")void audioContext.resume();return audioContext;}
-function routeOutput(node,ctx){node.connect(ctx.destination);if(recordingDestination)node.connect(recordingDestination);}\nfunction announce(message){$("#instrument-status").textContent=message;}
+function routeOutput(node,ctx){node.connect(ctx.destination);if(recordingDestination)node.connect(recordingDestination);}
+function announce(message){$("#instrument-status").textContent=message;}
 function tone(frequency,{wave="triangle",duration=.8,volume=.16,filter=9000,decay=true}={}){const ctx=getAudioContext(),now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain(),low=ctx.createBiquadFilter();osc.type=wave;osc.frequency.setValueAtTime(frequency,now);low.type="lowpass";low.frequency.setValueAtTime(filter,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.012);if(decay)gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(low).connect(gain);routeOutput(gain,ctx);osc.start(now);osc.stop(now+duration+.04);return osc;}
 function guitar(frequency){const ctx=getAudioContext(),now=ctx.currentTime;const osc=ctx.createOscillator(),body=ctx.createBiquadFilter(),gain=ctx.createGain();osc.type="triangle";osc.frequency.value=frequency;body.type="lowpass";body.frequency.value=2600;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.24,now+.006);gain.gain.exponentialRampToValueAtTime(.0001,now+1.6);osc.connect(body).connect(gain);routeOutput(gain,ctx);osc.start(now);osc.stop(now+1.65);}
 function drum(kind){const ctx=getAudioContext(),now=ctx.currentTime;const gain=ctx.createGain();if(kind==="kick"||kind==="tom"){const osc=ctx.createOscillator();osc.type="sine";const start=kind==="kick"?145:210,end=kind==="kick"?42:85;osc.frequency.setValueAtTime(start,now);osc.frequency.exponentialRampToValueAtTime(end,now+.18);gain.gain.setValueAtTime(.8,now);gain.gain.exponentialRampToValueAtTime(.0001,now+(kind==="kick"?.42:.3));osc.connect(gain);routeOutput(gain,ctx);osc.start(now);osc.stop(now+.45);}else{const frames=Math.floor(ctx.sampleRate*(kind==="snare"?.22:.12)),buffer=ctx.createBuffer(1,frames,ctx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<frames;i++)data[i]=Math.random()*2-1;const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter();source.buffer=buffer;filter.type=kind==="snare"?"bandpass":"highpass";filter.frequency.value=kind==="snare"?1800:6500;gain.gain.setValueAtTime(kind==="snare"?.55:.25,now);gain.gain.exponentialRampToValueAtTime(.0001,now+(kind==="snare"?.2:.1));source.connect(filter).connect(gain);routeOutput(gain,ctx);source.start(now);}}
@@ -19,6 +21,19 @@ for(const button of document.querySelectorAll("[data-drum]"))button.addEventList
 $("#synth-cutoff").addEventListener("input",event=>{synthCutoff=Number(event.target.value);$("#cutoff-value").value=synthCutoff+" Hz";$("#cutoff-value").textContent=synthCutoff+" Hz";});
 for(const button of document.querySelectorAll("[data-synth]"))button.addEventListener("click",()=>{try{tone(Number(button.dataset.synth),{wave:"sawtooth",duration:1.2,volume:.13,filter:synthCutoff});announce("Synth tone played at "+synthCutoff+" Hz filter brightness.");}catch(error){announce(error.message);}});
 $("#enter-shop").addEventListener("click",()=>{$("#shop").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});$("#cinema-caption").textContent="WELCOME IN · THE FLOOR IS YOURS";});
+
+const lightPresets={amber:{color:"#e9a45b",intensity:55,label:"AFTER HOURS"},blue:{color:"#4c9ed9",intensity:48,label:"BLUE NOTE"},violet:{color:"#9868d8",intensity:52,label:"VELVET"},rose:{color:"#e45b91",intensity:58,label:"NEON ROSE"},daylight:{color:"#f3dfb2",intensity:78,label:"DAYLIGHT"}};
+function setLighting(color,intensity,label="CUSTOM"){
+ const level=Math.max(0,Math.min(100,Number(intensity)));
+ document.body.style.setProperty("--mood-color",color);
+ document.body.style.setProperty("--mood-strength",String(level/100));
+ $("#mood-color").value=color;$("#mood-intensity").value=String(level);$("#mood-intensity-value").value=level+"%";$("#mood-intensity-value").textContent=level+"%";
+ $("#lighting-status").textContent=label+" · "+color.toUpperCase()+" / "+level+"%";
+}
+$("#mood-color").addEventListener("input",event=>setLighting(event.target.value,$("#mood-intensity").value));
+$("#mood-intensity").addEventListener("input",event=>setLighting($("#mood-color").value,event.target.value));
+for(const button of document.querySelectorAll("[data-light-preset]"))button.addEventListener("click",()=>{const preset=lightPresets[button.dataset.lightPreset];setLighting(preset.color,preset.intensity,preset.label);for(const other of document.querySelectorAll("[data-light-preset]"))other.setAttribute("aria-pressed",String(other===button));});
+
 function setRecordingUi(active){$("#record-start").disabled=active;$("#record-stop").disabled=!active;$("#rec-light").classList.toggle("live",active);if(!active)$("#meter-fill").style.width="4%";}
 function formatTime(total){return String(Math.floor(total/60)).padStart(2,"0")+":"+String(total%60).padStart(2,"0");}
 function stopClock(){if(clockHandle!==null){clearInterval(clockHandle);clockHandle=null;}}
