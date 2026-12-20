@@ -42,9 +42,22 @@ public sealed class AcousticPropagationEvidence
         ArgumentNullException.ThrowIfNull(channels);
 
         var snapshot = channels
-            .Select(channel => channel is null
-                ? throw new ArgumentException("Propagation evidence channels cannot contain null entries.", nameof(channels))
-                : channel with { Taps = Array.AsReadOnly((channel.Taps ?? throw new ArgumentException("Channel taps are required.", nameof(channels))).OrderBy(tap => tap.DelaySeconds).ThenBy(tap => tap.PathId, StringComparer.Ordinal).ToArray()) })
+            .Select(channel =>
+            {
+                if (channel is null)
+                    throw new ArgumentException("Propagation evidence channels cannot contain null entries.", nameof(channels));
+                var taps = channel.Taps ??
+                    throw new ArgumentException("Channel taps are required.", nameof(channels));
+                if (taps.Any(tap => tap is null))
+                    throw new ArgumentException("Propagation evidence taps cannot contain null entries.", nameof(channels));
+                return channel with
+                {
+                    Taps = Array.AsReadOnly(taps
+                        .OrderBy(tap => tap.DelaySeconds)
+                        .ThenBy(tap => tap.PathId, StringComparer.Ordinal)
+                        .ToArray())
+                };
+            })
             .OrderBy(channel => channel.ChannelIndex)
             .ToArray();
         var expected = request.Receivers
