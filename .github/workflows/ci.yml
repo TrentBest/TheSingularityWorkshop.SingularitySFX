@@ -48,3 +48,92 @@ jobs:
           name: singularity-sfx-test-results
           path: "**/TestResults/*.trx"
           if-no-files-found: warn
+
+  visualize-spectrum-bridge:
+    name: Export SFX spectrum through pinned Visualize consumer
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Keep this separate from the SHA-256 SFX checkout job: upstream Workshop repos use their own Git object format.
+    env:
+      WORKSHOP_VISUALIZE_REVISION: 57eae23c1b0e2844c7b8b09c69780fcd6a7a7e4a
+      WORKSHOP_FSM_API_REVISION: cee81bdc095edd940334d6e229f01e145a63d905
+      WORKSHOP_MICROBUNDLE_REVISION: fdd45a1ba460b246b673c18d43534aa5aa4dabb3
+    steps:
+      - name: Checkout SFX consumer
+        uses: actions/checkout@v4
+      - name: Checkout pinned Visualize source
+        uses: actions/checkout@v4
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Visualize
+          ref: 57eae23c1b0e2844c7b8b09c69780fcd6a7a7e4a
+          path: VisualizeSource
+      - name: Checkout pinned FSM_API source
+        uses: actions/checkout@v4
+        with:
+          repository: TrentBest/FSM_API
+          ref: cee81bdc095edd940334d6e229f01e145a63d905
+          path: VisualizeSource/FSM_API
+      - name: Checkout pinned MicroBundleDomain source
+        uses: actions/checkout@v4
+        with:
+          repository: TrentBest/TheSingularityWorkshop.MicroBundleDomain
+          ref: fdd45a1ba460b246b673c18d43534aa5aa4dabb3
+          path: TheSingularityWorkshop.MicroBundleDomain
+      - name: Verify exact upstream checkouts
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C VisualizeSource rev-parse HEAD)" = "$WORKSHOP_VISUALIZE_REVISION"
+          test "$(git -C VisualizeSource/FSM_API rev-parse HEAD)" = "$WORKSHOP_FSM_API_REVISION"
+          test "$(git -C TheSingularityWorkshop.MicroBundleDomain rev-parse HEAD)" = "$WORKSHOP_MICROBUNDLE_REVISION"
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and export SFX-owned spectrum geometry through Visualize C#
+        env:
+          WorkshopUseRepositorySources: "true"
+          WorkshopSourceRoot: ${{ github.workspace }}
+        run: >-
+          dotnet run
+          --project samples/VisualizeSpectrumBridge/VisualizeSpectrumBridge.csproj
+          --configuration Release
+          --
+          artifacts/singularitysfx-spectrum.visualize.json
+      - name: Validate the exact C# envelope with Visualize browser decoder
+        env:
+          SFX_VISUALIZE_ENVELOPE: artifacts/singularitysfx-spectrum.visualize.json
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { readFile } from "node:fs/promises";
+          import { parseVisualizerBrowserSubmission } from "./VisualizeSource/samples/ArrayFirstWorkload/WebGpuRunner/browser-submission.mjs";
+          const json = await readFile(process.env.SFX_VISUALIZE_ENVELOPE, "utf8");
+          const frame = parseVisualizerBrowserSubmission(json);
+          assert.equal(frame.schema, "visualize.browser-submission.v1");
+          assert.equal(frame.source.sourceId, "singularitysfx.spectrum-analysis");
+          assert.equal(frame.source.sourceRevision, 1);
+          assert.equal(frame.commands.length, 1);
+          assert.equal(frame.commands[0].entityId, 6101);
+          assert.equal(frame.geometries.length, 1);
+          assert.equal(frame.geometries[0].positions.length, 256 * 4 * 3);
+          assert.equal(frame.geometries[0].indices.length, 256 * 6);
+          assert.equal(Object.isFrozen(frame), true);
+          assert.equal(Object.isFrozen(frame.geometries[0].positions), true);
+          console.log("Validated actual SFX spectrum-derived Visualize geometry and immutable browser submission.");
+          NODE
+      - name: Run upstream browser submission and WebGPU backend contract tests
+        run: |
+          node --test \
+            VisualizeSource/samples/ArrayFirstWorkload/WebGpuRunner/browser-submission.test.mjs \
+            VisualizeSource/samples/ArrayFirstWorkload/WebGpuRunner/browser-webgpu-backend.test.mjs
+      - name: Upload SFX-to-Visualize frame envelope
+        uses: actions/upload-artifact@v4
+        with:
+          name: singularitysfx-visualize-spectrum-frame
+          path: artifacts/singularitysfx-spectrum.visualize.json
+          if-no-files-found: error
