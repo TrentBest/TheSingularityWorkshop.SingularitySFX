@@ -194,8 +194,8 @@ canvas.addEventListener("keydown", event => {
   startMovement();
 });
 canvas.addEventListener("keyup", event => {
-  pressed.delete(event.key.toLowerCase());
-  if (pressed.size === 0) stopMovement();
+  const wasPressed = pressed.delete(event.key.toLowerCase());
+  if (wasPressed && pressed.size === 0) stopMovement();
 });
 canvas.addEventListener("blur", stopMovement);
 
