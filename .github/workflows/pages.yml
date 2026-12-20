@@ -116,7 +116,7 @@ jobs:
           python-version: "3.x"
 
       - name: Validate browser module syntax
-        run: node --check site/assets/signal-foundry.js && node --check site/assets/music-shop.js && node --check site/assets/signal-foundry-navigation.mjs && node --check site/assets/signal-foundry-view.mjs && node --check site/assets/signal-foundry-visualize.mjs
+        run: node --check site/assets/signal-foundry.js && node --check site/assets/music-shop.js && node --check site/assets/recording-campus.js && node --check site/assets/signal-foundry-navigation.mjs && node --check site/assets/signal-foundry-view.mjs && node --check site/assets/signal-foundry-visualize.mjs
 
       - name: Test semantic navigation and Visualize view adapter
         run: node --test tests/browser/signal-foundry-navigation.test.mjs tests/browser/signal-foundry-view.test.mjs
