@@ -20,6 +20,13 @@ A first signal-level acoustic slice now supplements those metadata contracts:
 - The renderer deliberately performs no normalization, resampling, channel routing, or geometry/propagation calculation. It is a deterministic response-application primitive, not a room solver.
 - Tests use generated synthetic signals and response kernels to prove unit-impulse identity, delay/tail behavior, sample-rate rejection, and defensive snapshots. No external venue measurements are embedded.
 
+A first multi-receiver response-application slice now exists in `MultiReceiverConvolutionRenderer`:
+
+- One mono source is rendered independently through one supplied mono impulse response per receiver.
+- Each output retains microphone ID and explicit channel index; channels are returned in channel-index order with identical frame alignment and the full convolution tail.
+- Duplicate microphone/channel identities, empty receiver sets, and sample-rate mismatches are rejected. The output is immutable at the collection boundary.
+- This is not propagation, response interpolation, panning, normalization, mixdown, resampling, measured venue capture, or a multichannel room solver. The caller must supply the position-specific response for every receiver.
+
 This is still not a multichannel response renderer, a measured venue profile, a venue propagation solver, an orchestra, physical device capture, or a recording engine.
 
 The response kernel can now be inspected with `ImpulseResponseEnergyDecayAnalyzer`, which reports a Schroeder-style backward-integrated relative energy curve (dB) with frame-time mapping and a finite -120 dB floor. This complements the existing spectrum analyzer without claiming RT60/EDT estimation, octave-band decay, multichannel analysis, calibrated venue evidence, or a room solver. See [Impulse-response energy decay analysis](IMPULSE_RESPONSE_ENERGY_DECAY.md).
