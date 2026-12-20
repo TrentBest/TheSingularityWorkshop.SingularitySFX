@@ -104,7 +104,40 @@ public sealed class AcousticPropagationEvidence
     public string RequestSha256 { get; }
     public string EvidenceSha256 { get; }
 
-    internal static string ComputeRequestDigest(AcousticPropagationRequest request)\n    {\n        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);\n        AppendString(hash, request.SourceId);\n        AppendDouble(hash, request.SourcePosition.X);\n        AppendDouble(hash, request.SourcePosition.Y);\n        AppendDouble(hash, request.SourcePosition.Z);\n        AppendDouble(hash, request.SourceReferenceLevelDbSpl);\n        AppendDouble(hash, request.SourceReferenceDistanceMeters);\n        AppendString(hash, request.VenueId);\n        AppendInt32(hash, request.VenueVersion);\n        AppendInt32(hash, request.ContractVersion);\n        AppendString(hash, request.CoordinateFrame.Id);\n        AppendString(hash, request.CoordinateFrame.LengthUnit);\n        AppendString(hash, request.CoordinateFrame.UpAxis);\n        AppendString(hash, request.CoordinateFrame.Handedness);\n        AppendString(hash, request.MicrophoneRigId);\n        AppendInt32(hash, (int)request.VenueFidelity);\n        AppendDouble(hash, request.SpeedOfSoundMetersPerSecond);\n        foreach (var receiver in request.Receivers.OrderBy(item => item.ChannelIndex))\n        {\n            AppendString(hash, receiver.MicrophoneId);\n            AppendInt32(hash, receiver.ChannelIndex);\n            AppendDouble(hash, receiver.Position.X);\n            AppendDouble(hash, receiver.Position.Y);\n            AppendDouble(hash, receiver.Position.Z);\n            AppendDouble(hash, receiver.Forward.X);\n            AppendDouble(hash, receiver.Forward.Y);\n            AppendDouble(hash, receiver.Forward.Z);\n        }\n        return Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant();\n    }\n\n    private static string ComputeDigest(AcousticPropagationRequest request, AcousticPropagationEvidence evidence)
+    internal static string ComputeRequestDigest(AcousticPropagationRequest request)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        AppendString(hash, request.SourceId);
+        AppendDouble(hash, request.SourcePosition.X);
+        AppendDouble(hash, request.SourcePosition.Y);
+        AppendDouble(hash, request.SourcePosition.Z);
+        AppendDouble(hash, request.SourceReferenceLevelDbSpl);
+        AppendDouble(hash, request.SourceReferenceDistanceMeters);
+        AppendString(hash, request.VenueId);
+        AppendInt32(hash, request.VenueVersion);
+        AppendInt32(hash, request.ContractVersion);
+        AppendString(hash, request.CoordinateFrame.Id);
+        AppendString(hash, request.CoordinateFrame.LengthUnit);
+        AppendString(hash, request.CoordinateFrame.UpAxis);
+        AppendString(hash, request.CoordinateFrame.Handedness);
+        AppendString(hash, request.MicrophoneRigId);
+        AppendInt32(hash, (int)request.VenueFidelity);
+        AppendDouble(hash, request.SpeedOfSoundMetersPerSecond);
+        foreach (var receiver in request.Receivers.OrderBy(item => item.ChannelIndex))
+        {
+            AppendString(hash, receiver.MicrophoneId);
+            AppendInt32(hash, receiver.ChannelIndex);
+            AppendDouble(hash, receiver.Position.X);
+            AppendDouble(hash, receiver.Position.Y);
+            AppendDouble(hash, receiver.Position.Z);
+            AppendDouble(hash, receiver.Forward.X);
+            AppendDouble(hash, receiver.Forward.Y);
+            AppendDouble(hash, receiver.Forward.Z);
+        }
+        return Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant();
+    }
+
+    private static string ComputeDigest(AcousticPropagationRequest request, AcousticPropagationEvidence evidence)
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         AppendString(hash, evidence.SolverId);
@@ -123,7 +156,9 @@ public sealed class AcousticPropagationEvidence
         AppendString(hash, request.CoordinateFrame.UpAxis);
         AppendString(hash, request.CoordinateFrame.Handedness);
         AppendString(hash, request.MicrophoneRigId);
+        AppendInt32(hash, (int)request.VenueFidelity);
         AppendDouble(hash, evidence.SpeedOfSoundMetersPerSecond);
+        AppendInt32(hash, evidence.Channels.Count);
 
         foreach (var receiver in request.Receivers.OrderBy(item => item.ChannelIndex))
         {
@@ -139,6 +174,7 @@ public sealed class AcousticPropagationEvidence
 
         foreach (var channel in evidence.Channels)
         {
+            AppendInt32(hash, channel.Taps.Count);
             AppendString(hash, channel.MicrophoneId);
             AppendInt32(hash, channel.ChannelIndex);
             AppendString(hash, channel.SourceId);
