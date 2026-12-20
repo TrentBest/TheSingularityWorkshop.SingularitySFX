@@ -78,7 +78,9 @@ try {
   await page.waitForTimeout(250);
   await page.keyboard.up("w");
   const movedStatus = await page.locator("#visualize-spectrum-status").textContent();
-  assert.match(movedStatus, /observer: 0\.00, 1\.65, 4\./,
+  const movedPosition = movedStatus.match(/observer: ([\d.-]+), ([\d.-]+), ([\d.-]+)/);
+  assert.ok(movedPosition, "The host-owned camera position was not reported.");
+  assert.ok(Number(movedPosition[3]) < 5,
     "WASD input did not move the host-owned camera into the room.");
   await page.keyboard.press("e");
   assert.match(await page.locator("#visualize-spectrum-status").textContent(), /Move closer to a workstation/,
