@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d0c">
+<meta name="description" content="Walk into the SingularitySFX music shop. Play browser-generated instruments and record your own sounds.">
+<title>The Music Shop · SingularitySFX</title>
+<link rel="stylesheet" href="assets/music-shop.css">
+<script type="module" src="assets/music-shop.js"></script>
+</head>
+<body>
+<a class="skip" href="#shop">Skip the cinematic and enter the music shop</a>
+<header class="topbar"><a class="brand" href="index.html"><span class="sigil">SFX</span><span>SINGULARITY WORKSHOP <b> / MUSIC SHOP</b></span></a><nav><a href="#instruments">Instruments</a><a href="#booth">Recording booth</a><a href="#hermit">Ask Hermit</a></nav></header>
+<main>
+<section class="cinema" id="arrival" aria-labelledby="arrival-title">
+ <div class="cinema-backdrop" aria-hidden="true"><div class="shop-window"></div><div class="neon-sign">SOUND<br><i>lives here.</i></div><div class="floor-glow"></div><div class="cinema-instruments"><span class="guitar-shape"></span><span class="drum-shape"></span><span class="keys-shape"></span></div></div>
+ <div class="cinema-copy"><p class="eyebrow">SINGULARITY SFX PRESENTS</p><h1 id="arrival-title">Come on in.<br><em>Make some noise.</em></h1><p>The door is open. The instruments are waiting. Whatever you make, it starts with you.</p><button id="enter-shop" class="primary">Enter the music shop <span>↗</span></button><p class="cinema-note">A short original animated arrival · Sound starts only when you choose to play.</p></div>
+ <div class="cinema-caption" aria-live="polite" id="cinema-caption">THE SHOP IS OPEN</div>
+</section>
+<section class="shop-intro" id="shop"><div><p class="eyebrow">WELCOME TO THE FLOOR</p><h2>Not a catalog.<br>A place to play.</h2></div><p>Pick up an instrument, try a few sounds, layer ideas, and head into the booth when you want to capture something. No account is needed to experiment.</p></section>
+<section class="instrument-room" id="instruments">
+ <div class="section-head"><div><p class="eyebrow">01 / THE INSTRUMENT FLOOR</p><h2>Find your sound.</h2></div><p>These first instruments are playable browser prototypes. Activate any control to create sound; your browser's audio engine starts only after your interaction.</p></div>
+ <div class="instrument-grid">
+  <article class="instrument guitar"><div class="instrument-art guitar-art" aria-hidden="true"><span></span></div><div class="instrument-info"><p class="eyebrow">THE STRING WALL</p><h3>Electric guitar</h3><p>Pick a string. Hear the note bloom and fade.</p><div class="string-buttons" role="group" aria-label="Play guitar strings"><button data-guitar="82.41">E₂</button><button data-guitar="110">A₂</button><button data-guitar="146.83">D₃</button><button data-guitar="196">G₃</button><button data-guitar="246.94">B₃</button><button data-guitar="329.63">E₄</button></div></div></article>
+  <article class="instrument piano"><div class="instrument-art piano-art" aria-hidden="true"><span></span></div><div class="instrument-info"><p class="eyebrow">THE KEY ROOM</p><h3>Electric piano</h3><p>Play a chord or find a melody, one key at a time.</p><div class="piano-keys" role="group" aria-label="Play piano notes"><button data-note="261.63">C</button><button data-note="293.66">D</button><button data-note="329.63">E</button><button data-note="349.23">F</button><button data-note="392">G</button><button data-note="440">A</button><button data-note="493.88">B</button><button data-note="523.25">C⁵</button></div></div></article>
+  <article class="instrument drums"><div class="instrument-art drums-art" aria-hidden="true"><span></span></div><div class="instrument-info"><p class="eyebrow">THE RHYTHM CORNER</p><h3>Drum kit</h3><p>Tap out a beat. Each pad has its own character.</p><div class="drum-pads" role="group" aria-label="Play drum sounds"><button data-drum="kick">KICK</button><button data-drum="snare">SNARE</button><button data-drum="hat">HI-HAT</button><button data-drum="tom">TOM</button></div></div></article>
+  <article class="instrument synth"><div class="instrument-art synth-art" aria-hidden="true"><span></span></div><div class="instrument-info"><p class="eyebrow">THE ELECTRONIC BENCH</p><h3>Analog synth</h3><p>Shape a tone, then bend its character.</p><label for="synth-cutoff">Filter brightness <output id="cutoff-value">1800 Hz</output></label><input id="synth-cutoff" type="range" min="180" max="7000" value="1800"><div class="synth-keys"><button data-synth="130.81">C</button><button data-synth="164.81">E</button><button data-synth="196">G</button><button data-synth="261.63">C⁵</button></div></div></article>
+ </div>
+ <p class="status" id="instrument-status" role="status">Choose an instrument to wake up the room.</p>
+</section>
+<section class="booth" id="booth">
+ <div class="booth-copy"><p class="eyebrow">02 / THE RECORDING BOOTH</p><h2>That sound you just made?<br><em>Keep it.</em></h2><p>Record from your microphone, capture your voice or a real instrument, then play it back or download the take. Microphone permission is requested only when you press Record.</p><ul><li>Microphone capture through your browser</li><li>Local playback and downloadable WebM recording</li><li>No upload happens in this prototype</li></ul></div>
+ <div class="recorder"><div class="recorder-head"><span>STUDIO B / TAKE CONTROL</span><span class="rec-light" id="rec-light"></span></div><div class="meter" aria-hidden="true"><span id="meter-fill"></span></div><div class="timer" id="record-time">00:00</div><div class="rec-actions"><button class="record" id="record-start">● Record</button><button id="record-stop" disabled>■ Stop</button><button id="record-play" disabled>▶ Playback</button></div><audio id="take-audio" controls hidden></audio><a id="take-download" class="download" hidden download="singularity-sfx-take.webm">Download your take ↗</a><p class="status" id="record-status" role="status">Ready. Press Record when you're set.</p><p class="fine">Your recording stays in this browser session unless you choose to download it. Closing or reloading this page discards the local take.</p></div>
+</section>
+<section class="hermit" id="hermit"><div class="hermit-mark">H</div><div><p class="eyebrow">YOUR SHOP STEWARD</p><h2>Hermit's around.</h2><p>Need a starting point? Try the guitar strings, tap a simple kick–snare pattern, or record an everyday object and see what it sounds like. Hermit is the friendly guide for this experience; live conversational integration is a follow-on, not a capability claimed by this static page.</p></div><a href="https://github.com/TrentBest/TheSingularityWorkshop.Hermit" target="_blank" rel="noreferrer">Meet Hermit in the Workshop ↗</a></section>
+<section class="exchange"><p class="eyebrow">03 / FROM THE SHOP TO THE COMMUNITY</p><h2>Make it yours.<br>Then share it.</h2><p>CreatorNetwork is the intended home for creator identity, project revisions, attribution, rights declarations and publication. This first booth prototype lets you download your take; authenticated CreatorNetwork upload and publishing are not yet wired into this page.</p><a href="https://trentbest.github.io/TheSingularityWorkshop.CreatorNetwork/" target="_blank" rel="noreferrer">Visit the Creator Exchange ↗</a><a class="source" href="https://github.com/TrentBest/TheSingularityWorkshop.CreatorNetwork" target="_blank" rel="noreferrer">Inspect CreatorNetwork source ↗</a></section>
+</main>
+<footer><a href="index.html">← Return to the Signal Foundry</a><span>SINGULARITY SFX · DEVELOPMENT PREVIEW</span></footer>
+</body></html>
