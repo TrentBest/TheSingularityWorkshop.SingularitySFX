@@ -65,6 +65,7 @@
         </div>
         <p class="digest-line">BROWSER ARTIFACT SHA-256 <code id="render-digest">—</code></p>
         <p class="detail-note">Beyond the browser FFT reference, the .NET analysis domain also includes full-band impulse-response energy decay and bounded, caller-selected frequency-band decay curves. Those analyzers preserve source-frame timing and expose their limits; they do not claim RT60/EDT or standards-certified room measurement. <a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/blob/development/docs/FREQUENCY_BAND_ENERGY_DECAY.md">Inspect the frequency-band analysis contract ↗</a></p>
+        <p class="detail-note">A separate .NET consumer now maps a real <code>SpectrumAnalyzer</code> result into Visualize geometry and exports a provenance-bearing frame with Visualize's C# exporter. Its pinned exporter-to-browser validation is running in CI; this visitor chart remains the independent browser reference and is not yet rendering that SFX frame. <a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/blob/development/docs/SFX_VISUALIZE_SPECTRUM_BRIDGE.md">Inspect the SFX → Visualize bridge ↗</a></p>
       </div>
     </section>
     <section class="section domain-section" id="domain">
