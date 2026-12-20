@@ -61,6 +61,10 @@ jobs:
     steps:
       - name: Checkout SFX consumer
         uses: actions/checkout@v4
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: init.defaultObjectFormat
+          GIT_CONFIG_VALUE_0: sha256
       - name: Checkout pinned Visualize source
         uses: actions/checkout@v4
         with:
