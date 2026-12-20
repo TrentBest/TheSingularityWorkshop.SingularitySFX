@@ -33,3 +33,8 @@ Hermit is presented as the shop steward and creative guide. The current guide co
 5. Add browser tests for instrument interaction, permission denial, recorder lifecycle, download, accessibility, and reduced-motion behavior.
 
 No NuGet package is published or changed by this Pages increment.
+
+## Player-controlled mood lighting
+
+The Music Shop includes a lighting console with a custom color picker, continuous intensity control, and five named atmosphere presets (After Hours, Blue Note, Velvet, Neon Rose, and Daylight). The selected color and intensity drive the shop's ambient wash, cinematic backdrop, instrument displays, and console preview. This is a browser-side lighting treatment; it does not yet represent physically based lights in the Workshop 3D renderer.
+
