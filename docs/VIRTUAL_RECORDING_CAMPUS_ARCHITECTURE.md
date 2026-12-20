@@ -26,6 +26,9 @@ A first multi-receiver response-application slice now exists in `MultiReceiverCo
 - Each output retains microphone ID and explicit channel index; channels are returned in channel-index order with identical frame alignment and the full convolution tail.
 - Duplicate microphone/channel identities, empty receiver sets, and sample-rate mismatches are rejected. The output is immutable at the collection boundary.
 - This is not propagation, response interpolation, panning, normalization, mixdown, resampling, measured venue capture, or a multichannel room solver. The caller must supply the position-specific response for every receiver.
+- `AcousticPropagationRequest` now snapshots the source reference conditions, venue ID/version/fidelity, declared coordinate frame, speed of sound, and each microphone's position, forward vector, and channel identity into a versioned host-neutral request (contract v1).
+- The request is a boundary DTO only. It does not calculate propagation or introduce a SFX-to-Physics project dependency. Physics remains responsible for mapping its positions and source conditions into its own source/listener/room model and returning a documented response or unsupported result.
+- Receiver forward vectors are preserved for future directional microphone models; the current Physics first-order room response remains omnidirectional and does not consume microphone directivity yet.
 
 This is still not a multichannel response renderer, a measured venue profile, a venue propagation solver, an orchestra, physical device capture, or a recording engine.
 
