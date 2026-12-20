@@ -124,8 +124,10 @@ jobs:
           assert.equal(frame.commands.length, 8);
           assert.equal(frame.commands[0].entityId, 6401);
           assert.equal(frame.geometries.length, 8);
-          assert.equal(frame.geometries[0].positions.length, 256 * 4 * 3);
-          assert.equal(frame.geometries[0].indices.length, 256 * 6);
+          assert.equal(frame.geometries[7].positions.length, 256 * 4 * 3);
+          assert.equal(frame.geometries[7].indices.length, 256 * 6);
+          assert.equal(frame.commands[7].indexCount, 256 * 6);
+          assert.equal(frame.commands[7].entityId, 6101);
           assert.equal(frame.commands.slice(0, 7).every(command => command.indexCount === 36), true);
           assert.equal(Object.isFrozen(frame), true);
           assert.equal(Object.isFrozen(frame.geometries[0].positions), true);
