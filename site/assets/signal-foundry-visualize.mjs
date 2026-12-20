@@ -42,8 +42,9 @@ async function loadSubmission() {
   const json = await response.text();
   submission = parseVisualizerBrowserSubmission(json);
   if (submission.source.sourceId !== "singularitysfx.spectrum-analysis" ||
-      submission.commands.length !== 1 ||
-      submission.geometries.length !== 1) {
+      submission.source.sourceRevision !== 2 ||
+      submission.commands.length !== 4 ||
+      submission.geometries.length !== 4) {
     throw new Error("The generated frame does not match the expected SFX spectrum specimen contract.");
   }
   sourceLink.href = "https://github.com/TrentBest/TheSingularityWorkshop.SingularitySFX/blob/development/samples/VisualizeSpectrumBridge/Program.cs";
