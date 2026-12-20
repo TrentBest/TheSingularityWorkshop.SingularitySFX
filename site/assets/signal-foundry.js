@@ -29,7 +29,7 @@ const stages = {
     kicker: "SPECTRAL ANALYSIS", title: "See the frequencies inside the signal.",
     description: "The .NET analysis domain includes a bounded one-sided Hann-windowed radix-2 FFT plus full-band and caller-selected frequency-band impulse-response energy-decay analysis. Results preserve explicit frame/time coordinates and bounded output sizes.",
     status: "IMPLEMENTED · TESTED", owner: "SINGULARITYSFX CORE",
-    note: "The visible chart is an independent browser-side FFT reference. The .NET decay analyzers are separately tested; neither the chart nor synthetic impulse fixtures are calibrated venue measurements, RT60/EDT estimates, or a room solver."
+    note: "A separate .NET consumer now maps actual SpectrumAnalyzer bins into Visualize geometry through the C# frame exporter; its pinned exporter-to-browser validation is running in CI. The visible chart remains an independent browser FFT reference, not a rendered SFX frame or calibrated venue measurement."
   },
   encode: {
     kicker: "FINALIZED ARTIFACT", title: "Make the result portable.",
