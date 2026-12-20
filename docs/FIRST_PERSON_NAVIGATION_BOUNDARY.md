@@ -59,4 +59,4 @@ Both .NET CI and Pages artifact validation execute these browser contract tests.
 5. Expand Visualize's transport when the campus requires retained-image composition or richer vertex/material data.
 No local canonical StoryBuilder IDs are minted here. The C# scene's numeric entity IDs are fixture-local Visualize identities only.
 
-This is a rendered, bounded first-person room specimen—not yet a Physics-collision-aware campus, device/VR adapter, complete WebGPU renderer, instrument runtime, or public Pages deployment.
+This is a rendered, bounded first-person room specimen—not yet a Physics-collision-aware campus, device/VR adapter, complete WebGPU renderer, instrument runtime, or verified public Pages deployment.
