@@ -61,6 +61,34 @@ public sealed class MultiReceiverConvolutionRenderer
 {
     private readonly OfflineConvolutionRenderer _monoRenderer = new();
 
+    /// <summary>
+    /// Applies Physics responses only when they form an exact identity/channel match
+    /// for the requested receiver layout. The request is a placement contract, not
+    /// evidence that the supplied responses were physically computed from it.
+    /// </summary>
+    public MultiChannelRenderedSignal Render(
+        AcousticPropagationRequest request,
+        SingularitySFX.Core.Synthesis.RenderedSignal source,
+        IEnumerable<AcousticReceiverResponse> receiverResponses)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(receiverResponses);
+
+        var expected = request.Receivers
+            .Select(receiver => (receiver.MicrophoneId, receiver.ChannelIndex))
+            .ToHashSet();
+        var supplied = receiverResponses.ToArray();
+        if (supplied.Length != expected.Count ||
+            supplied.Any(receiver => receiver is null) ||
+            supplied.Select(receiver => (receiver.MicrophoneId, receiver.ChannelIndex)).ToHashSet().SetEquals(expected) is false)
+            throw new ArgumentException(
+                "Responses must contain exactly one entry for every requested microphone ID and channel index.",
+                nameof(receiverResponses));
+
+        return Render(source, supplied);
+    }
+
     public MultiChannelRenderedSignal Render(
         SingularitySFX.Core.Synthesis.RenderedSignal source,
         IEnumerable<AcousticReceiverResponse> receiverResponses)
