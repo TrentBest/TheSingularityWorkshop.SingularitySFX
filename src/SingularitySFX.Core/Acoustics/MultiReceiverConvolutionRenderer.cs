@@ -66,6 +66,31 @@ public sealed class MultiReceiverConvolutionRenderer
     /// for the requested receiver layout. The request is a placement contract, not
     /// evidence that the supplied responses were physically computed from it.
     /// </summary>
+    /// <summary>
+    /// Converts sparse propagation evidence to sampled FIR kernels, then renders every
+    /// requested receiver. Evidence must fingerprint this exact placement request.
+    /// </summary>
+    public MultiChannelRenderedSignal Render(
+        AcousticPropagationRequest request,
+        SingularitySFX.Core.Synthesis.RenderedSignal source,
+        AcousticPropagationEvidence propagationEvidence)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(propagationEvidence);
+        if (!string.Equals(
+                propagationEvidence.RequestSha256,
+                AcousticPropagationEvidence.ComputeRequestDigest(request),
+                StringComparison.Ordinal))
+            throw new ArgumentException(
+                "Propagation evidence was produced for a different source, venue, frame, or receiver placement.",
+                nameof(propagationEvidence));
+
+        var responses = SparsePropagationKernelFactory.CreateReceiverResponses(
+            propagationEvidence, source.SampleRateHz);
+        return Render(request, source, responses);
+    }
+
     public MultiChannelRenderedSignal Render(
         AcousticPropagationRequest request,
         SingularitySFX.Core.Synthesis.RenderedSignal source,
