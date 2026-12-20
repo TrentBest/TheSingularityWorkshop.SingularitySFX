@@ -26,7 +26,7 @@ This is a real exporter-to-browser WebGPU path with software-adapter pixel evide
 
 ### Current backend limits
 
-The current browser backend is deliberately a first slice: one indexed, non-instanced draw; no depth attachment; no multi-command composition; no instancing; no retained-image pixel resolution; and no device-loss recovery or complete resize lifecycle. The Visualize frame envelope carries source revision, entity/part identity, logical resource IDs/revisions, observer position, and matrices. A consuming experience must not silently claim support for unsupported command types.
+At the pinned Visualize revision, the browser backend supports ordered multi-command submission, indexed non-instanced and instanced draws, depth attachment/testing, opaque and transparent pipeline variants, single- and double-sided variants, and geometry/instance buffer reuse by resource identity/revision. The backend does not yet realize retained-image composition records. Browser geometry transport currently exports position XYZ only; CPU-side normals, UVs, and colors are not part of this transport contract, and this is not a complete material or lighting system. The host still owns device/context lifecycle, configuration, resize, and device-loss recovery. The Visualize frame envelope carries source revision, entity/part identity, logical resource IDs/revisions, observer position, and matrices. A consuming experience must not silently claim support for unsupported command types.
 
 ## Ownership
 
