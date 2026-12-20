@@ -23,6 +23,7 @@ jobs:
     name: Export real SFX spectrum through Visualize C# and browser contracts
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Immutable cross-repository source pins; update only after reviewing the consumer graph.
     env:
       WORKSHOP_VISUALIZE_REVISION: 57eae23c1b0e2844c7b8b09c69780fcd6a7a7e4a
       WORKSHOP_FSM_API_REVISION: cee81bdc095edd940334d6e229f01e145a63d905
@@ -34,19 +35,19 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: TrentBest/TheSingularityWorkshop.Visualize
-          ref: ${{ env.WORKSHOP_VISUALIZE_REVISION }}
+          ref: 57eae23c1b0e2844c7b8b09c69780fcd6a7a7e4a
           path: VisualizeSource
       - name: Checkout pinned FSM_API source
         uses: actions/checkout@v4
         with:
           repository: TrentBest/FSM_API
-          ref: ${{ env.WORKSHOP_FSM_API_REVISION }}
+          ref: cee81bdc095edd940334d6e229f01e145a63d905
           path: VisualizeSource/FSM_API
       - name: Checkout pinned MicroBundleDomain source
         uses: actions/checkout@v4
         with:
           repository: TrentBest/TheSingularityWorkshop.MicroBundleDomain
-          ref: ${{ env.WORKSHOP_MICROBUNDLE_REVISION }}
+          ref: fdd45a1ba460b246b673c18d43534aa5aa4dabb3
           path: TheSingularityWorkshop.MicroBundleDomain
       - name: Verify exact upstream checkouts
         shell: bash
