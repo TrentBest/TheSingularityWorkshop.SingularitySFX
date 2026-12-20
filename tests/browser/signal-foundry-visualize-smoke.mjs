@@ -78,13 +78,13 @@ try {
   await page.waitForTimeout(250);
   await page.keyboard.up("w");
   const movedStatus = await page.locator("#visualize-spectrum-status").textContent();
-  assert.match(movedStatus, /observer: 0\\.00, 1\\.65, 4\\./,
+  assert.match(movedStatus, /observer: 0\.00, 1\.65, 4\./,
     "WASD input did not move the host-owned camera into the room.");
   await page.mouse.move(600, 500);
   await page.mouse.down();
   await page.mouse.move(640, 500, { steps: 3 });
   await page.mouse.up();
-  assert.match(await page.locator("#visualize-spectrum-status").textContent(), /yaw 7\\./,
+  assert.match(await page.locator("#visualize-spectrum-status").textContent(), /yaw 7\./,
     "Pointer drag did not update the host-owned camera yaw.");
   assert.deepEqual(pageErrors, [], "The Signal Foundry browser host raised an uncaught page error.");
 
