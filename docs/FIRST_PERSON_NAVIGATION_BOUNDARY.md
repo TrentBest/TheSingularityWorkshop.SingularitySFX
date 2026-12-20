@@ -1,6 +1,6 @@
 # Signal Foundry first-person navigation and Visualize boundary
 
-**Status:** The browser-side semantic navigation model and its camera-matrix adapter are implemented and tested. The repository does not yet contain a rendered 3D Signal Foundry scene or an end-to-end visitor runtime.
+**Status:** A first rendered spatial room specimen and host-owned camera interaction are now connected to the pinned Visualize WebGPU backend. The visitor can move within authored presentation bounds and look by dragging. Physics collision, station ray interaction, and StoryBuilder scene-manifest consumption remain unimplemented.
 
 ## Implemented host-side contracts
 
@@ -52,11 +52,11 @@ Both .NET CI and Pages artifact validation execute these browser contract tests.
 
 ## Remaining integration gates
 
-1. Compose an SFX-owned instrument/station scene into a real Visualizer frame and export it through the Visualize C# exporter. Do not hand-author a fake claim of live Renderer output.
-2. Host that frame with Visualize's browser backend, preserving exact source/revision and entity/part/resource identities in diagnostics.
-3. Expand Visualize's backend to the required draw/depth/composition capabilities before presenting a multi-object campus as complete.
-4. Connect actual browser input sources to the host semantic boundary, including focus loss/cancel/lost-capture handling and accessibility alternatives.
-5. Add host-owned pointer ray/hit testing and Physics-owned collision/reachability before treating station inspection as a real in-world interaction.
-6. Consume StoryBuilder's selected, revision-pinned authored-scene-beat manifest after canonical Signal Foundry identities are assigned. No local canonical IDs are minted here.
+1. Expand the room specimen into StoryBuilder-authored station geometry and instrument-specific SFX views; preserve SFX domain provenance and Visualize exporter transport.
+2. Connect Physics-owned collision/reachability and host-owned pointer-ray station inspection.
+3. Consume StoryBuilder's selected, revision-pinned authored-scene-beat manifest after canonical Signal Foundry identities are assigned.
+4. Add accessible touch/gamepad alternatives and stronger input-source lifecycle coverage.
+5. Expand Visualize's transport when the campus requires retained-image composition or richer vertex/material data.
+No local canonical StoryBuilder IDs are minted here.
 
-This is a tested navigation and camera handoff foundation, not yet a walkable 3D scene, complete WebGPU renderer, device/VR adapter, collision solver, production input runtime, or public Pages deployment.
+This is a rendered, bounded first-person room specimen—not yet a Physics-collision-aware campus, device/VR adapter, complete WebGPU renderer, instrument runtime, or public Pages deployment.
