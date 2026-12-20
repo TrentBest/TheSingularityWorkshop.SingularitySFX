@@ -77,12 +77,33 @@ public sealed class MultiReceiverConvolutionRenderer
         if (receivers.Any(receiver => receiver.Response.SampleRateHz != source.SampleRateHz))
             throw new ArgumentException("Every receiver response must match the source sample rate.", nameof(receiverResponses));
 
-        var rendered = receivers
+        var independentlyRendered = receivers
             .OrderBy(receiver => receiver.ChannelIndex)
             .Select(receiver => new RenderedChannel(
                 receiver.MicrophoneId,
                 receiver.ChannelIndex,
                 _monoRenderer.Render(source, receiver.Response)))
+            .ToArray();
+
+        // Different receiver responses can have different durations. Preserve every
+        // convolution tail, then zero-pad shorter outputs so all channels share one
+        // frame-aligned multichannel timeline.
+        var alignedFrameCount = independentlyRendered.Max(channel => channel.Signal.FrameCount);
+        var rendered = independentlyRendered
+            .Select(channel =>
+            {
+                if (channel.Signal.FrameCount == alignedFrameCount)
+                    return channel;
+
+                var alignedSamples = new float[alignedFrameCount];
+                channel.Signal.Samples.Span.CopyTo(alignedSamples);
+                return channel with
+                {
+                    Signal = new SingularitySFX.Core.Synthesis.RenderedSignal(
+                        source.SampleRateHz,
+                        alignedSamples)
+                };
+            })
             .ToArray();
 
         return new MultiChannelRenderedSignal(source.SampleRateHz, rendered);
