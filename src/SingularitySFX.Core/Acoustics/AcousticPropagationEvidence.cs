@@ -156,7 +156,7 @@ public sealed class AcousticPropagationEvidence
 
     private static void AppendString(IncrementalHash hash, string value)
     {
-        var bytes = Encoding.UTF8.GetBytes(value);
+        var bytes = System.Text.Encoding.UTF8.GetBytes(value);
         AppendInt32(hash, bytes.Length);
         hash.AppendData(bytes);
     }
