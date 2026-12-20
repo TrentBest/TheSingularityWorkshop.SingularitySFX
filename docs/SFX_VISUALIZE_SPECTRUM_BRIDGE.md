@@ -60,6 +60,6 @@ StoryBuilder issue [#61](https://github.com/TrentBest/StoryBuilder/issues/61) re
 
 ## Validation entry point
 
-`.github/workflows/visualize-spectrum-bridge.yml` runs on relevant `development` pushes and pull requests, and can be manually dispatched. It builds and executes the sample, validates the exact generated envelope with the pinned browser decoder, runs the upstream browser contract tests, and uploads the frame artifact. A successful workflow is required before describing the bridge as validated at a particular SFX head.
+`.github/workflows/ci.yml (job `visualize-spectrum-bridge`)` runs on relevant `development` pushes and pull requests, and can be manually dispatched. It builds and executes the sample, validates the exact generated envelope with the pinned browser decoder, runs the upstream browser contract tests, and uploads the frame artifact. A successful workflow is required before describing the bridge as validated at a particular SFX head.
 
 The workflow does not deploy Pages. Pages publication remains a separate owner-gated manual dispatch through the pinned CiAi reusable workflow.
