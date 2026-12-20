@@ -18,6 +18,7 @@ let device = null;
 let context = null;
 let backend = null;
 let submission = null;
+let rawEnvelope = null;
 let disposed = false;
 let navigation = createFoundryNavigationState([0, 1.65, 5], 0, 0);
 const pressed = new Set();
@@ -57,7 +58,9 @@ async function initializeHost() {
 async function loadSubmission() {
   const response = await fetch("./assets/singularitysfx-spectrum.visualize.json", { cache: "no-store" });
   if (!response.ok) throw new Error("The Pages artifact does not contain the generated .NET Visualize frame (" + response.status + ").");
-  submission = parseVisualizerBrowserSubmission(await response.text());
+  const json = await response.text();
+  rawEnvelope = JSON.parse(json);
+  submission = parseVisualizerBrowserSubmission(json);
   if (submission.source.sourceId !== "singularitysfx.spectrum-analysis" ||
       submission.source.sourceRevision !== 3 ||
       submission.commands.length !== 8 ||
@@ -74,15 +77,18 @@ function currentFrame() {
     width: canvas.width,
     height: canvas.height
   });
-  return {
-    ...submission,
+  // Visualize intentionally brands validated immutable snapshots. Re-parse the
+  // updated host view rather than spreading the branded object and bypassing validation.
+  const envelope = {
+    ...rawEnvelope,
     view: {
-      ...submission.view,
+      ...rawEnvelope.view,
       observerPosition: view.observerPosition,
       viewMatrix: view.viewMatrix,
       projectionMatrix: view.projectionMatrix
     }
   };
+  return parseVisualizerBrowserSubmission(JSON.stringify(envelope));
 }
 
 function drawScene() {
