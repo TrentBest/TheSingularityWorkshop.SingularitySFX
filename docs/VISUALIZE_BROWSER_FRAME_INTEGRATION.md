@@ -41,9 +41,9 @@ This is no longer merely a proposed consumer contract or a hand-authored envelop
 
 ## Evidence classification and limitations
 
-Visualize's broader browser pixel smoke uses headless Chromium with SwiftShader/software WebGPU. That is software-adapter pixel evidence, not physical-GPU validation, GPU timing, or a performance claim. The SFX bridge CI job runs the upstream browser submission/backend contract tests. The Pages visitor station provides browser/device rendering when the visitor explicitly activates it; CI does not yet capture SFX-specific canvas pixels or compare a readback hash.
+Visualize's broader browser pixel smoke uses headless Chromium with SwiftShader/software WebGPU. That is software-adapter pixel evidence, not physical-GPU validation, GPU timing, or a performance claim. The SFX bridge CI job runs the upstream browser submission/backend contract tests and an SFX-specific Playwright/Chromium WebGPU smoke against the real Signal Foundry visitor page. It captures a canvas PNG and machine-readable evidence; the adapter is explicitly software SwiftShader, not physical GPU.
 
-The Signal Foundry spectrum chart on the visitor site remains an independent browser-side reference specimen. It is not a live .NET analyzer result. The C# artifact proves the real domain-to-exporter handoff; it is not yet wired into the static visitor page or a live FPS campus.
+The original Signal Foundry spectrum chart remains an independent browser-side reference specimen, not a live .NET analyzer result. A separate visitor-initiated WebGPU station consumes the generated .NET envelope through the pinned Visualize browser modules. CI now runs that exact site station in headless Chromium with SwiftShader/software WebGPU, verifies the SFX source and draw diagnostics, and captures a canvas PNG plus evidence JSON. This is browser screenshot evidence for the actual SFX frame, not physical-GPU validation, native GPU-buffer readback/hash comparison, or an integrated walkable FPS campus.
 
 ## Responsibility split
 
