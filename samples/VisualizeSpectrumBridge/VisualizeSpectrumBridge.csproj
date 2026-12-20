@@ -9,6 +9,6 @@
   <ItemGroup>
     <ProjectReference Include="../../src/SingularitySFX.Core/SingularitySFX.Core.csproj" />
     <ProjectReference Include="../../VisualizeSource/TheSingularityWorkshop.Visualize.csproj" />
-    <ProjectReference Include="../../../../VisualizeSource/src/GPU/TheSingularityWorkshop.Visualize.GPU.csproj" />
+    <ProjectReference Include="../../VisualizeSource/src/GPU/TheSingularityWorkshop.Visualize.GPU.csproj" />
   </ItemGroup>
 </Project>
