@@ -125,7 +125,8 @@ jobs:
           assert.equal(frame.commands[0].entityId, 6101);
           assert.equal(frame.geometries.length, 4);
           assert.equal(frame.geometries[0].positions.length, 256 * 4 * 3);
-          assert.equal(frame.geometries[0].indices.length, 256 * 6);\n          assert.equal(frame.commands.slice(1).every(command => command.indexCount === 6), true);
+          assert.equal(frame.geometries[0].indices.length, 256 * 6);
+          assert.equal(frame.commands.slice(1).every(command => command.indexCount === 6), true);
           assert.equal(Object.isFrozen(frame), true);
           assert.equal(Object.isFrozen(frame.geometries[0].positions), true);
           console.log("Validated actual SFX spectrum-derived Visualize geometry and immutable browser submission.");
