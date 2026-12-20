@@ -123,7 +123,7 @@ function inspectNearestStation() {
     inspectRadius: 2.5
   });
   drawScene();
-  report(status.textContent + "\\n" + (result.feedback.kind === "accepted"
+  report(status.textContent + "\n" + (result.feedback.kind === "accepted"
     ? nearest.station.title + " selected. This station is a scene interaction stub; its specialist tool is not yet wired."
     : "Move closer to a workstation before inspecting it."));
 }
