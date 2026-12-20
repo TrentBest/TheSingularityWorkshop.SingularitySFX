@@ -79,7 +79,8 @@ public sealed record RenderedTakeManifest
             propagationEvidence.VenueVersion != propagationRequest.VenueVersion ||
             propagationEvidence.MicrophoneRigId != propagationRequest.MicrophoneRigId ||
             propagationEvidence.CoordinateFrameId != propagationRequest.CoordinateFrame.Id ||
-            propagationEvidence.Channels.Count != propagationRequest.Receivers.Count)
+            propagationEvidence.Channels.Count != propagationRequest.Receivers.Count ||
+            propagationEvidence.RequestSha256 != AcousticPropagationEvidence.ComputeRequestDigest(propagationRequest))
             throw new ArgumentException(
                 "Propagation evidence must describe the exact source, venue, frame, rig, and receiver layout in the request.",
                 nameof(propagationEvidence));
