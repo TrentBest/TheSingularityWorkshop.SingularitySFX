@@ -80,6 +80,15 @@ try {
   const movedStatus = await page.locator("#visualize-spectrum-status").textContent();
   assert.match(movedStatus, /observer: 0\.00, 1\.65, 4\./,
     "WASD input did not move the host-owned camera into the room.");
+  await page.keyboard.press("e");
+  assert.match(await page.locator("#visualize-spectrum-status").textContent(), /Move closer to a workstation/,
+    "A distant workstation inspection was not rejected.");
+  await page.keyboard.down("w");
+  await page.waitForTimeout(1900);
+  await page.keyboard.up("w");
+  await page.keyboard.press("e");
+  assert.match(await page.locator("#visualize-spectrum-status").textContent(), /Instrument response bench selected/,
+    "A nearby workstation inspection was not accepted.");
   const canvasBounds = await page.locator("#sfx-visualize-surface").boundingBox();
   assert.ok(canvasBounds, "The WebGPU room canvas has no visible bounds.");
   const pointerX = canvasBounds.x + canvasBounds.width / 2;
