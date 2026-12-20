@@ -90,6 +90,20 @@ public sealed class RenderedTakeManifestTests
     }
 
     [Fact]
+    public void RenderedTakeManifest_RejectsEvidenceForDifferentPhysicalRequest()
+    {
+        var (session, request) = Setup();
+        var source = Source();
+        var otherRequest = new AcousticPropagationRequest(request.SourceId,
+            new AcousticPosition(0.25, 1, 0), request.SourceReferenceLevelDbSpl,
+            request.SourceReferenceDistanceMeters, session.Venue, session.MicrophoneRig);
+        var evidenceForOtherPlacement = Evidence(otherRequest);
+
+        Assert.Throws<ArgumentException>(() => new RenderedTakeManifest(
+            session, request, source, Render(source), evidenceForOtherPlacement));
+    }
+
+    [Fact]
     public void PropagationEvidenceDigestChangesWhenSolverRevisionOrPathGainChanges()
     {
         var (_, request) = Setup();
