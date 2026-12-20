@@ -120,7 +120,7 @@ A note event is not a waveform. An instrument model is not a room. A room-pressu
 
 ## Signal Foundry Pages preview
 
-A repository-owned static visitor experience now lives in `site/`. It introduces the Signal Foundry as a specialist sound laboratory and includes an accessible stage inspector and a visitor-initiated browser reference renderer. The reference station mirrors the seven-stage signal-chain semantics to produce a downloadable mono PCM16 WAV and SHA-256 digest, with explicit sample-rate/frame/byte metadata. It is browser-side reference code—not the .NET assembly, not byte-parity proof, and not audio playback. The waveform artwork remains explicitly illustrative.
+A repository-owned visitor experience now lives in `site/`. It introduces the Signal Foundry as a specialist sound laboratory and includes an accessible stage inspector, a visitor-initiated browser reference renderer, and a separate .NET-to-Visualize WebGPU manifestation station. The reference renderer produces a downloadable mono PCM16 WAV and SHA-256 digest; it remains browser-side reference code, not the .NET assembly, byte-parity proof, or audio playback. The separate WebGPU station loads the actual .NET-generated spectrum frame and submits it through Visualize's pinned browser backend.
 
 `.github/workflows/pages.yml` checks JavaScript syntax, validates local routes/assets/fragments, configures Pages metadata, and uploads a `github-pages` artifact. A separate manual `workflow_dispatch` deploy job is restricted to `development`, requires the explicit `deploy: true` input, and delegates the actual publication to the pinned shared CiAi Pages workflow. Pushes and pull requests only validate/package; they never deploy.
 
@@ -146,19 +146,21 @@ The ideal-string fundamental-frequency uncertainty helper propagates declared on
 A browser-side consumer navigation model now preserves separate FSM_UserIO-style move/look/inspect semantics, bounded yaw-relative movement, independent look, source-release cleanup, and proximity-gated station inspection. It is tested by Node.js in both CI and Pages artifact validation. This is a host-state contract, not yet a rendered FPS scene, Visualize observer integration, collision system, device adapter, or public deployment. See [First-person navigation boundary](docs/FIRST_PERSON_NAVIGATION_BOUNDARY.md) and the [StoryBuilder experience brief](docs/STORYBUILDER_EXPERIENCE_BRIEF.md).
 
 
-## First-person and Visualize integration checkpoint — 2026-12-19
+## First-person and Visualize integration checkpoint — 2026-12-20
 
-The browser-side navigation foundation now has a tested camera handoff adapter:
+The browser-side navigation foundation retains separate move/look/inspect semantics and a tested camera handoff:
 
-- `site/assets/signal-foundry-navigation.mjs` applies the consumer-owned move/look/inspect semantic envelope to host-owned visitor state.
-- `site/assets/signal-foundry-view.mjs` converts that state and the host viewport into the row-major view/projection matrices expected by Visualize's browser frame envelope. This is camera math in the host boundary, not a renderer or GPU backend.
-- Both modules have focused Node contract tests and are run by .NET CI and Pages artifact validation.
+- `site/assets/signal-foundry-navigation.mjs` applies the consumer-owned semantic envelope to host-owned visitor state.
+- `site/assets/signal-foundry-view.mjs` converts that state and viewport into the view/projection matrices expected by Visualize. This remains host camera math, not a renderer or GPU backend.
+- The modules have focused Node contract tests and are checked by CI and Pages artifact validation.
 
-The selected upstream manifestation path is now Visualize's `visualize.browser-submission.v1` exporter/decoder/WebGPU backend at reviewed Visualize `development` revision `6115fb538fe4a681d00831edcd5b063d8725b70d`. Its exact-head Build/test workflow passed the C# exporter → browser decoder → headless Chromium/SwiftShader WebGPU draw → canvas pixel artifact sequence. This is software-adapter pixel evidence, not physical-GPU or performance evidence. The backend currently supports one indexed non-instanced draw only; it has no depth attachment or multi-command composition.
+The selected upstream manifestation path is Visualize's `visualize.browser-submission.v1` exporter/decoder/WebGPU backend at reviewed revision `57eae23c1b0e2844c7b8b09c69780fcd6a7a7e4a`. This revision supports ordered multi-command indexed and instanced draws, depth testing, opaque/transparent and single-/double-sided pipeline variants, and revision-aware geometry/instance buffer reuse. The host supplies and owns the WebGPU device and configured canvas context. Retained-image composition is not yet realized, and the browser geometry transport currently carries position XYZ only.
 
-The SFX repository has not yet exported an SFX-owned Visualizer frame or embedded that backend into its Pages artifact. The current static Signal Foundry page remains a domain preview, not a walkable FPS environment. See [Visualize browser frame integration](docs/VISUALIZE_BROWSER_FRAME_INTEGRATION.md) and [first-person navigation boundary](docs/FIRST_PERSON_NAVIGATION_BOUNDARY.md).
+SFX now exports an actual .NET `SpectrumAnalyzer` result through Visualize's C# `VisualizerFrameSubmissionExporter.Export`. The Signal Foundry visitor site packages the exact generated envelope and pinned Visualize browser modules, and its explicit **Manifest .NET spectrum frame** action submits that frame to a visible WebGPU canvas. CI also opens this exact site in headless Chromium with SwiftShader/software WebGPU, checks SFX source/draw/index diagnostics, and captures a canvas PNG plus machine-readable evidence. This is software-adapter screenshot evidence—not physical-GPU validation, native GPU-buffer readback/hash comparison, or performance evidence.
 
-StoryBuilder continues to own canonical destination/place, route, scene/revision/beat, map placement, and return-passage identities. Those IDs remain unassigned here. No public Pages deployment, NuGet publication, master write, merge, or branch mutation was performed.
+The visitor experience is still a specialist domain preview with first-person navigation groundwork, not yet a fully walkable FPS campus or integrated live audio instrument. See [SFX → Visualize spectrum bridge](docs/SFX_VISUALIZE_SPECTRUM_BRIDGE.md), [Visualize browser frame integration](docs/VISUALIZE_BROWSER_FRAME_INTEGRATION.md), and [first-person navigation boundary](docs/FIRST_PERSON_NAVIGATION_BOUNDARY.md).
+
+StoryBuilder continues to own canonical destination/place, route, scene/revision/beat, map placement, visitor continuity, and return-passage identities. Those IDs remain unassigned here. Pages publication remains owner-gated/manual; NuGet is frozen; `master` remains untouched.
 
 
 ## Sample-aligned multitrack composition — 2026-12-18
@@ -175,4 +177,4 @@ This is the first executable composition/mix operation, not yet a DAW: there is 
 
 ## SFX → Visualize consumer bridge
 
-A separate .NET 10 sample now takes an actual `SpectrumAnalyzer` result, maps it to bounded indexed bar geometry, builds a Visualize frame, and exports it through `VisualizerFrameSubmissionExporter.Export`. A dedicated workflow checks out pinned Visualize/FSM_API/MicroBundleDomain revisions, validates the resulting envelope with Visualize's immutable browser decoder, runs upstream browser contract tests, and uploads the C# frame artifact. This is a real SFX-to-Visualize exporter/decoder handoff; it does not yet render that exact artifact to browser pixels or replace the independent browser-side reference chart. See [SFX → Visualize spectrum bridge](docs/SFX_VISUALIZE_SPECTRUM_BRIDGE.md) and [Visualize browser frame integration](docs/VISUALIZE_BROWSER_FRAME_INTEGRATION.md).
+A separate .NET 10 sample takes an actual `SpectrumAnalyzer` result, maps it to bounded indexed bar geometry, builds a Visualize frame, and exports it through `VisualizerFrameSubmissionExporter.Export`. The dedicated workflow checks out pinned Visualize/FSM_API/MicroBundleDomain revisions, validates the envelope with Visualize's immutable browser decoder, runs upstream backend contract tests, then launches the actual Signal Foundry site in headless Chromium/SwiftShader, submits the generated frame through WebGPU, and captures a canvas PNG plus evidence JSON. The visitor page offers the same user-initiated manifestation path. This is software-WebGPU browser pixel evidence, not physical-GPU validation or native buffer readback; the independent browser-side reference chart remains separate. See [SFX → Visualize spectrum bridge](docs/SFX_VISUALIZE_SPECTRUM_BRIDGE.md) and [Visualize browser frame integration](docs/VISUALIZE_BROWSER_FRAME_INTEGRATION.md).
