@@ -66,7 +66,7 @@ public sealed class SparsePropagationKernelFactoryTests
         Assert.Equal(new[] { 0, 1 }, responses.Select(response => response.ChannelIndex));
         Assert.Equal(new[] { 0.4f, 0.7f, 0.1f },
             responses[0].Response.Samples.ToArray());
-        Assert.Equal(new[] { 0.5f }, responses[1].Response.Samples.ToArray());
+        Assert.Equal(new[] { 0.0f, 0.5f }, responses[1].Response.Samples.ToArray());
     }
 
     [Fact]
