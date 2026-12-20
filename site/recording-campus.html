@@ -46,6 +46,11 @@
 <article class="channel-card"><div class="channel-head"><div><span class="channel-number">CH 01</span><h3>Mic 02 · Far</h3></div><span class="channel-state">RESPONSE B</span></div><canvas id="far-wave" width="720" height="180" aria-label="Synthetic far receiver impulse response plot"></canvas><dl><div><dt>Direct arrival</dt><dd id="far-arrival">18 ms</dd></div><div><dt>Response tail</dt><dd id="far-tail">Longer</dd></div><div><dt>Channel identity</dt><dd>mic.far / 1</dd></div></dl></article>
 </div>
 </section>
+<section class="host-bridge" aria-labelledby="host-bridge-title">
+<div><p class="eyebrow">NEXT HOST MANIFESTATION</p><h2 id="host-bridge-title">From campus preview to a native recording session.</h2><p>The acoustic kernel and take-evidence pipeline now has a tested .NET implementation. The next integration belongs at the host boundary: AnyApp owns device consent, session orchestration and local take persistence; FSM_UserIO owns microphone/system-audio acquisition; Physics owns propagation; SFX owns rendering and take evidence.</p></div>
+<div class="host-bridge-links"><a href="https://github.com/TrentBest/AnyApp/issues/74">AnyApp · recording-session host</a><a href="https://github.com/TrentBest/FSM_UserIO/issues/17">FSM_UserIO · native microphone input</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/84">Physics · propagation adapter</a></div>
+<p class="host-bridge-note">This is a coordination milestone, not a claim that native microphone capture, end-to-end host rendering, or persisted takes are already implemented.</p>
+</section>
 <section class="kernel-lab" aria-labelledby="kernel-title">
 <div class="section-heading"><p class="eyebrow">PROPAGATION → FIR KERNEL</p><h2 id="kernel-title">A fractional arrival lands between samples.</h2><p>The current .NET adapter uses a deliberately simple, deterministic two-sample linear interpolation policy. Move the arrival to see how one path gain is distributed.</p></div>
 <div class="kernel-panel">
