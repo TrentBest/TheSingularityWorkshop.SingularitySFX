@@ -18,7 +18,7 @@ The Signal Foundry now links to a separate first-person-inspired Music Shop expe
 
 This is a browser-side interaction prototype, not a claim that the .NET SFX core is a live audio-device engine. The initial playable instrument sounds are lightweight Web Audio reference implementations; they are not yet routed through the .NET instrument renderers or the Workshop's eventual host/device adapters.
 
-Microphone acquisition and permission lifecycle remain host/application responsibilities. The current browser page records microphone input only. It does not capture the page's synthesized instrument output into the take, does not stream audio, and does not upload recordings to a server. The visitor can download the local take; the page does not retain it after the browser session ends.
+Microphone acquisition and permission lifecycle remain host/application responsibilities. The browser recording mix captures microphone input plus the page's synthesized instrument output while recording. It does not stream audio to a remote service or upload recordings to a server. The visitor can download the local take; the page does not retain it after the browser session ends.
 
 CreatorNetwork remains the owner of creator identity, project revisions, attribution, rights/provenance declarations, and publication. The Music Shop currently links to the Creator Exchange but does not claim authenticated upload or publication integration. The next integration should reuse CreatorNetwork's existing media ingest and portable delivery contracts rather than introduce a second media store or duplicate creator project lifecycle.
 
