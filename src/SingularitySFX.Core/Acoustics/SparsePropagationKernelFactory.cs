@@ -38,12 +38,15 @@ public static class SparsePropagationKernelFactory
         AcousticPropagationChannelEvidence channel,
         int sampleRateHz)
     {
+        var maximumFramesAtRate = Math.Min(
+            AcousticImpulseResponse.MaximumFrameCount,
+            checked(sampleRateHz * 10));
         var arrivals = channel.Taps
             .Select(tap =>
             {
                 var samplePosition = tap.DelaySeconds * sampleRateHz;
                 if (!double.IsFinite(samplePosition) || samplePosition < 0d ||
-                    samplePosition > AcousticImpulseResponse.MaximumFrameCount - 1)
+                    samplePosition > maximumFramesAtRate - 1)
                     throw new ArgumentOutOfRangeException(nameof(channel),
                         "Propagation delay exceeds the configured ten-second response-kernel limit.");
 
@@ -55,7 +58,7 @@ public static class SparsePropagationKernelFactory
 
         var frameCount = arrivals.Max(arrival =>
             arrival.FirstFrame + (arrival.Fraction > 0d ? 2 : 1));
-        if (frameCount > AcousticImpulseResponse.MaximumFrameCount)
+        if (frameCount > maximumFramesAtRate)
             throw new ArgumentOutOfRangeException(nameof(channel),
                 "Fractional-delay interpolation exceeds the configured response-kernel limit.");
 
