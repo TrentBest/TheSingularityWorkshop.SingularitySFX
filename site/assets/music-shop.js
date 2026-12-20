@@ -30,8 +30,9 @@ function setLighting(color,intensity,label="CUSTOM"){
  $("#mood-color").value=color;$("#mood-intensity").value=String(level);$("#mood-intensity-value").value=level+"%";$("#mood-intensity-value").textContent=level+"%";
  $("#lighting-status").textContent=label+" · "+color.toUpperCase()+" / "+level+"%";
 }
-$("#mood-color").addEventListener("input",event=>setLighting(event.target.value,$("#mood-intensity").value));
-$("#mood-intensity").addEventListener("input",event=>setLighting($("#mood-color").value,event.target.value));
+function clearLightingPreset(){for(const button of document.querySelectorAll("[data-light-preset]"))button.setAttribute("aria-pressed","false");}
+$("#mood-color").addEventListener("input",event=>{clearLightingPreset();setLighting(event.target.value,$("#mood-intensity").value);});
+$("#mood-intensity").addEventListener("input",event=>{clearLightingPreset();setLighting($("#mood-color").value,event.target.value);});
 for(const button of document.querySelectorAll("[data-light-preset]"))button.addEventListener("click",()=>{const preset=lightPresets[button.dataset.lightPreset];setLighting(preset.color,preset.intensity,preset.label);for(const other of document.querySelectorAll("[data-light-preset]"))other.setAttribute("aria-pressed",String(other===button));});
 
 function setRecordingUi(active){$("#record-start").disabled=active;$("#record-stop").disabled=!active;$("#rec-light").classList.toggle("live",active);if(!active)$("#meter-fill").style.width="4%";}
