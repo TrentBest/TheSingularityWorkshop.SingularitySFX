@@ -1,8 +1,8 @@
 let context;
 const $=selector=>document.querySelector(selector);
 const tail=$("#tail"),delay=$("#delay");
-function fixture(){
- const late=Number(tail.value)/100,offset=Math.round(Number(delay.value)*48);
+function fixture(sampleRate=48000){
+ const late=Number(tail.value)/100,offset=Math.round(Number(delay.value)*sampleRate/1000);
  const near=new Float32Array(4096),far=new Float32Array(4096);
  near[0]=1;near[420]=late*.55;near[980]=late*.28;near[1850]=late*.12;
  far[offset]=.72;far[Math.min(4095,offset+620)]=late*.7;far[Math.min(4095,offset+1450)]=late*.38;far[Math.min(4095,offset+2600)]=late*.17;
@@ -26,7 +26,7 @@ $("#audition").addEventListener("click",async()=>{
  try{
   const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)throw new Error("Web Audio is unavailable in this browser.");
   context??=new AudioCtor();if(context.state==="suspended")await context.resume();
-  const f=fixture(),now=context.currentTime,source=context.createOscillator(),envelope=context.createGain(),mix=context.createGain();
+  const f=fixture(context.sampleRate),now=context.currentTime,source=context.createOscillator(),envelope=context.createGain(),mix=context.createGain();
   source.type="triangle";source.frequency.setValueAtTime(220,now);source.frequency.exponentialRampToValueAtTime(880,now+.32);
   envelope.gain.setValueAtTime(.0001,now);envelope.gain.exponentialRampToValueAtTime(.18,now+.015);envelope.gain.exponentialRampToValueAtTime(.0001,now+.65);
   source.connect(envelope);
