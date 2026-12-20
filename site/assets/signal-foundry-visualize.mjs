@@ -63,7 +63,7 @@ renderButton.addEventListener("click", async () => {
       "source: " + result.sourceId + " @ revision " + result.sourceRevision + "\n" +
       "draw calls: " + result.drawCalls + " · indices: " + result.indexCount + "\n" +
       "geometry uploads: " + result.geometryUploadCount + "\n" +
-      "This is the actual .NET SpectrumAnalyzer → Visualize C# exporter frame. The browser host owns the device and canvas; this page does not claim physical-GPU performance."
+      "This is the actual .NET SpectrumAnalyzer → Visualize C# exporter frame: one spectrum mesh plus three distinct station markers. The host owns the device and canvas; this is not yet a walkable campus or physical-GPU performance claim."
     );
   } catch (error) {
     report("SFX frame render unavailable: " + (error?.stack ?? error?.message ?? String(error)));
