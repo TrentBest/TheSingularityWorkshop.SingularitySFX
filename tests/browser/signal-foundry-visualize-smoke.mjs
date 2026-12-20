@@ -1,0 +1,112 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile, mkdir, stat, writeFile } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const root = resolve(process.cwd());
+const outputDirectory = resolve(process.env.SFX_VISUALIZE_BROWSER_PROOF_DIR ?? "./artifacts/sfx-visualize-browser-proof");
+const playwrightEntry = process.env.PLAYWRIGHT_MODULE_PATH;
+assert.ok(playwrightEntry, "PLAYWRIGHT_MODULE_PATH must point to the installed Playwright ESM entry.");
+const { chromium } = await import(pathToFileURL(playwrightEntry).href);
+await mkdir(outputDirectory, { recursive: true });
+
+const mimeTypes = new Map([
+  [".html", "text/html; charset=utf-8"],
+  [".mjs", "text/javascript; charset=utf-8"],
+  [".js", "text/javascript; charset=utf-8"],
+  [".css", "text/css; charset=utf-8"],
+  [".json", "application/json; charset=utf-8"],
+  [".svg", "image/svg+xml"]
+]);
+
+const server = createServer(async (request, response) => {
+  try {
+    const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    const filePath = resolve(root, "." + pathname);
+    if (filePath !== root && !filePath.startsWith(root + sep)) {
+      response.writeHead(403).end("Forbidden");
+      return;
+    }
+    const bytes = await readFile(filePath);
+    response.writeHead(200, { "content-type": mimeTypes.get(extname(filePath)) ?? "application/octet-stream" });
+    response.end(bytes);
+  } catch {
+    response.writeHead(404).end("Not found");
+  }
+});
+await new Promise((resolveListen, reject) => {
+  server.once("error", reject);
+  server.listen(8766, "127.0.0.1", resolveListen);
+});
+
+let browser;
+try {
+  browser = await chromium.launch({
+    headless: true,
+    args: [
+      "--enable-unsafe-webgpu",
+      "--enable-unsafe-swiftshader",
+      "--enable-features=Vulkan",
+      "--enable-gpu",
+      "--use-angle=swiftshader",
+      "--use-vulkan=swiftshader",
+      "--use-webgpu-adapter=swiftshader"
+    ]
+  });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1200 }, deviceScaleFactor: 1 });
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("http://127.0.0.1:8766/site/index.html#dotnet-visualize", { waitUntil: "networkidle" });
+
+  const renderButton = page.getByRole("button", { name: "Manifest .NET spectrum frame" });
+  assert.equal(await renderButton.isVisible(), true, "The Signal Foundry WebGPU station is missing.");
+  await renderButton.click();
+  await page.waitForFunction(() => {
+    const status = document.querySelector("#visualize-spectrum-status")?.textContent ?? "";
+    return status.startsWith("PIXEL SUBMISSION SENT TO HOST WEBGPU QUEUE") ||
+      status.startsWith("SFX frame render unavailable:");
+  }, null, { timeout: 30000 });
+
+  const renderStatus = await page.locator("#visualize-spectrum-status").textContent();
+  assert.ok(renderStatus?.startsWith("PIXEL SUBMISSION SENT TO HOST WEBGPU QUEUE"),
+    "SFX WebGPU rendering failed: " + renderStatus);
+  assert.match(renderStatus, /source: singularitysfx\.spectrum-analysis @ revision 1/);
+  assert.match(renderStatus, /draw calls: 1 · indices: 1536/);
+  assert.match(renderStatus, /geometry uploads: 1/);
+  assert.deepEqual(pageErrors, [], "The Signal Foundry browser host raised an uncaught page error.");
+
+  const canvas = page.locator("#sfx-visualize-surface");
+  const screenshotPath = resolve(outputDirectory, "singularitysfx-dotnet-spectrum-webgpu.png");
+  await canvas.screenshot({ path: screenshotPath });
+  const screenshot = await stat(screenshotPath);
+  assert.ok(screenshot.size > 1024, "The SFX WebGPU canvas screenshot is unexpectedly small.");
+
+  const evidence = await page.evaluate(() => ({
+    userAgent: navigator.userAgent,
+    secureContext: isSecureContext,
+    webGpuAvailable: Boolean(navigator.gpu),
+    canvasWidth: document.querySelector("#sfx-visualize-surface").width,
+    canvasHeight: document.querySelector("#sfx-visualize-surface").height,
+    status: document.querySelector("#visualize-spectrum-status").textContent
+  }));
+  assert.equal(evidence.webGpuAvailable, true);
+  assert.equal(evidence.canvasWidth, 1280);
+  assert.equal(evidence.canvasHeight, 720);
+  await writeFile(resolve(outputDirectory, "browser-proof.json"), JSON.stringify({
+    schema: "singularitysfx.visualize-browser-webgpu-smoke.v1",
+    source: "singularitysfx.spectrum-analysis@1",
+    screenshot: "singularitysfx-dotnet-spectrum-webgpu.png",
+    screenshotBytes: screenshot.size,
+    evidenceClass: "HEADLESS_CHROMIUM_SWIFTSHADER_WEBGPU",
+    physicalGpuClaim: false,
+    ...evidence
+  }, null, 2) + "\n");
+
+  console.log("SFX_VISUALIZE_WEBGPU_PIXEL_CAPTURE=" + screenshotPath);
+  console.log("SFX_VISUALIZE_WEBGPU_EVIDENCE=" + resolve(outputDirectory, "browser-proof.json"));
+  console.log(evidence.status);
+} finally {
+  await browser?.close();
+  await new Promise(resolveClose => server.close(resolveClose));
+}
