@@ -89,4 +89,66 @@ public sealed class RecordingContractsTests
 
         Assert.Throws<ArgumentException>(() => new AcousticMicrophoneRig("bad-rig", [first, second]));
     }
+
+    [Fact]
+    public void PropagationRequest_ExportsRigPlacementInChannelOrderAndPinsVenueFrame()
+    {
+        var rig = new AcousticMicrophoneRig("rig.reversed",
+        [
+            new("right", "Synthetic omni", "omnidirectional",
+                new AcousticPosition(1, 1.5, 2), new AcousticPosition(0, 0, 1), 1),
+            new("left", "Synthetic omni", "omnidirectional",
+                new AcousticPosition(-1, 1.5, 2), new AcousticPosition(0, 0, 1), 0)
+        ]);
+        var request = new AcousticPropagationRequest(
+            "source.violin", new AcousticPosition(0, 1, 0),
+            80d, 1d, Venue(), rig, 340d);
+
+        Assert.Equal(AcousticPropagationRequest.CurrentContractVersion, request.ContractVersion);
+        Assert.Equal("venue.dry-room", request.VenueId);
+        Assert.Equal(1, request.VenueVersion);
+        Assert.Equal("stage-origin-v1", request.CoordinateFrame.Id);
+        Assert.Equal(AcousticFidelity.Illustrative, request.VenueFidelity);
+        Assert.Equal("rig.reversed", request.MicrophoneRigId);
+        Assert.Equal(new[] { "left", "right" }, request.Receivers.Select(receiver => receiver.MicrophoneId));
+        Assert.Equal(new[] { 0, 1 }, request.Receivers.Select(receiver => receiver.ChannelIndex));
+        Assert.Equal(new AcousticPosition(-1, 1.5, 2), request.Receivers[0].Position);
+        Assert.Equal(new AcousticPosition(0, 0, 1), request.Receivers[0].Forward);
+        Assert.Equal(340d, request.SpeedOfSoundMetersPerSecond);
+    }
+
+    [Fact]
+    public void PropagationRequest_RejectsInvalidSourceAndPropagationConditions()
+    {
+        var venue = Venue();
+        var rig = Rig();
+        Assert.Throws<ArgumentException>(() => new AcousticPropagationRequest(
+            "source", new AcousticPosition(double.NaN, 0, 0), 80d, 1d, venue, rig));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new AcousticPropagationRequest(
+            "source", new AcousticPosition(0, 0, 0), double.PositiveInfinity, 1d, venue, rig));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new AcousticPropagationRequest(
+            "source", new AcousticPosition(0, 0, 0), 80d, 0d, venue, rig));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new AcousticPropagationRequest(
+            "source", new AcousticPosition(0, 0, 0), 80d, 1d, venue, rig, 0d));
+    }
+
+    [Fact]
+    public void PropagationRequest_SnapshotsReceiverPlacement()
+    {
+        var microphones = new List<AcousticMicrophone>
+        {
+            new("mic", "Synthetic omni", "omnidirectional",
+                new AcousticPosition(1, 2, 3), new AcousticPosition(0, 0, 1), 0)
+        };
+        var rig = new AcousticMicrophoneRig("rig.snapshot", microphones);
+        var request = new AcousticPropagationRequest(
+            "source", new AcousticPosition(0, 0, 0), 80d, 1d, Venue(), rig);
+
+        microphones.Clear();
+
+        Assert.Single(request.Receivers);
+        Assert.Equal(new AcousticPosition(1, 2, 3), request.Receivers[0].Position);
+        Assert.Throws<NotSupportedException>(() =>
+            ((IList<AcousticPropagationReceiver>)request.Receivers).Clear());
+    }
 }
