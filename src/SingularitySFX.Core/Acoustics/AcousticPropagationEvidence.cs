@@ -44,7 +44,7 @@ public sealed class AcousticPropagationEvidence
         var snapshot = channels
             .Select(channel => channel is null
                 ? throw new ArgumentException("Propagation evidence channels cannot contain null entries.", nameof(channels))
-                : channel with { Taps = Array.AsReadOnly((channel.Taps ?? throw new ArgumentException("Channel taps are required.", nameof(channels))).ToArray()) })
+                : channel with { Taps = Array.AsReadOnly((channel.Taps ?? throw new ArgumentException("Channel taps are required.", nameof(channels))).OrderBy(tap => tap.DelaySeconds).ThenBy(tap => tap.PathId, StringComparer.Ordinal).ToArray()) })
             .OrderBy(channel => channel.ChannelIndex)
             .ToArray();
         var expected = request.Receivers
@@ -64,6 +64,7 @@ public sealed class AcousticPropagationEvidence
                 !double.IsFinite(channel.SpeedOfSoundMetersPerSecond) ||
                 channel.SpeedOfSoundMetersPerSecond <= 0d ||
                 channel.Taps.Count == 0 ||
+                channel.Taps.Select(tap => tap.PathId).Distinct(StringComparer.Ordinal).Count() != channel.Taps.Count ||
                 channel.Taps.Any(tap =>
                     tap is null ||
                     string.IsNullOrWhiteSpace(tap.PathId) ||
@@ -140,6 +141,7 @@ public sealed class AcousticPropagationEvidence
     private static string ComputeDigest(AcousticPropagationRequest request, AcousticPropagationEvidence evidence)
     {
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        AppendString(hash, ComputeRequestDigest(request));
         AppendString(hash, evidence.SolverId);
         AppendString(hash, evidence.SolverRevision);
         AppendString(hash, evidence.RoomGeometryRevision);
