@@ -71,9 +71,21 @@ try {
   const renderStatus = await page.locator("#visualize-spectrum-status").textContent();
   assert.ok(renderStatus?.startsWith("PIXEL SUBMISSION SENT TO HOST WEBGPU QUEUE"),
     "SFX WebGPU rendering failed: " + renderStatus);
-  assert.match(renderStatus, /source: singularitysfx\.spectrum-analysis @ revision 2/);
-  assert.match(renderStatus, /draw calls: 4 · indices: 1554/);
-  assert.match(renderStatus, /geometry uploads: 4/);
+  assert.match(renderStatus, /source: singularitysfx\.spectrum-analysis @ revision 3/);
+  assert.match(renderStatus, /draw calls: 8 · indices: 1788/);
+  assert.match(renderStatus, /geometry uploads: 8/);
+  await page.keyboard.down("w");
+  await page.waitForTimeout(250);
+  await page.keyboard.up("w");
+  const movedStatus = await page.locator("#visualize-spectrum-status").textContent();
+  assert.match(movedStatus, /observer: 0\\.00, 1\\.65, 4\\./,
+    "WASD input did not move the host-owned camera into the room.");
+  await page.mouse.move(600, 500);
+  await page.mouse.down();
+  await page.mouse.move(640, 500, { steps: 3 });
+  await page.mouse.up();
+  assert.match(await page.locator("#visualize-spectrum-status").textContent(), /yaw 7\\./,
+    "Pointer drag did not update the host-owned camera yaw.");
   assert.deepEqual(pageErrors, [], "The Signal Foundry browser host raised an uncaught page error.");
 
   const canvas = page.locator("#sfx-visualize-surface");
@@ -95,7 +107,7 @@ try {
   assert.equal(evidence.canvasHeight, 720);
   await writeFile(resolve(outputDirectory, "browser-proof.json"), JSON.stringify({
     schema: "singularitysfx.visualize-browser-webgpu-smoke.v1",
-    source: "singularitysfx.spectrum-analysis@1",
+    source: "singularitysfx.spectrum-analysis@3",
     screenshot: "singularitysfx-dotnet-spectrum-webgpu.png",
     screenshotBytes: screenshot.size,
     evidenceClass: "HEADLESS_CHROMIUM_SWIFTSHADER_WEBGPU",
