@@ -298,3 +298,91 @@ public sealed record RecordingSessionManifest
     public string ChannelLayout { get; }
     public int DeterministicSeed { get; }
 }
+
+
+/// <summary>
+/// A host-neutral receiver layout for a Physics-owned propagation calculation.
+/// Positions and forward vectors use the venue's declared coordinate frame.
+/// </summary>
+public sealed record AcousticPropagationReceiver
+{
+    public AcousticPropagationReceiver(string microphoneId, AcousticPosition position, AcousticPosition forward, int channelIndex)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(microphoneId);
+        if (!position.IsFinite || !forward.IsFinite ||
+            (forward.X == 0d && forward.Y == 0d && forward.Z == 0d))
+            throw new ArgumentException("Receiver position and non-zero forward vector must be finite.");
+        if (channelIndex < 0)
+            throw new ArgumentOutOfRangeException(nameof(channelIndex));
+        MicrophoneId = microphoneId;
+        Position = position;
+        Forward = forward;
+        ChannelIndex = channelIndex;
+    }
+
+    public string MicrophoneId { get; }
+    public AcousticPosition Position { get; }
+    /// <summary>Preserved for directional microphone models; the current Physics baseline is omnidirectional.</summary>
+    public AcousticPosition Forward { get; }
+    public int ChannelIndex { get; }
+}
+
+/// <summary>
+/// Versioned, host-neutral input for Physics-owned source-to-receiver propagation.
+/// This describes placement and source reference conditions; it does not calculate propagation.
+/// </summary>
+public sealed record AcousticPropagationRequest
+{
+    public const int CurrentContractVersion = 1;
+
+    public AcousticPropagationRequest(
+        string sourceId,
+        AcousticPosition sourcePosition,
+        double sourceReferenceLevelDbSpl,
+        double sourceReferenceDistanceMeters,
+        AcousticVenueProfile venue,
+        AcousticMicrophoneRig microphoneRig,
+        double speedOfSoundMetersPerSecond = 343d)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sourceId);
+        ArgumentNullException.ThrowIfNull(venue);
+        ArgumentNullException.ThrowIfNull(microphoneRig);
+        if (!sourcePosition.IsFinite)
+            throw new ArgumentException("Source position must be finite.", nameof(sourcePosition));
+        if (!double.IsFinite(sourceReferenceLevelDbSpl))
+            throw new ArgumentOutOfRangeException(nameof(sourceReferenceLevelDbSpl));
+        if (!double.IsFinite(sourceReferenceDistanceMeters) || sourceReferenceDistanceMeters <= 0d)
+            throw new ArgumentOutOfRangeException(nameof(sourceReferenceDistanceMeters));
+        if (!double.IsFinite(speedOfSoundMetersPerSecond) || speedOfSoundMetersPerSecond <= 0d)
+            throw new ArgumentOutOfRangeException(nameof(speedOfSoundMetersPerSecond));
+
+        SourceId = sourceId;
+        SourcePosition = sourcePosition;
+        SourceReferenceLevelDbSpl = sourceReferenceLevelDbSpl;
+        SourceReferenceDistanceMeters = sourceReferenceDistanceMeters;
+        VenueId = venue.Id;
+        VenueVersion = venue.Version;
+        CoordinateFrame = venue.CoordinateFrame;
+        VenueFidelity = venue.Fidelity;
+        MicrophoneRigId = microphoneRig.Id;
+        SpeedOfSoundMetersPerSecond = speedOfSoundMetersPerSecond;
+        Receivers = Array.AsReadOnly(microphoneRig.Microphones
+            .OrderBy(microphone => microphone.ChannelIndex)
+            .Select(microphone => new AcousticPropagationReceiver(
+                microphone.Id, microphone.Position, microphone.Forward, microphone.ChannelIndex))
+            .ToArray());
+    }
+
+    public int ContractVersion => CurrentContractVersion;
+    public string SourceId { get; }
+    public AcousticPosition SourcePosition { get; }
+    public double SourceReferenceLevelDbSpl { get; }
+    public double SourceReferenceDistanceMeters { get; }
+    public string VenueId { get; }
+    public int VenueVersion { get; }
+    public AcousticCoordinateFrame CoordinateFrame { get; }
+    public AcousticFidelity VenueFidelity { get; }
+    public string MicrophoneRigId { get; }
+    public double SpeedOfSoundMetersPerSecond { get; }
+    public IReadOnlyList<AcousticPropagationReceiver> Receivers { get; }
+}
