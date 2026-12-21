@@ -58,3 +58,14 @@ This proof is deliberately local and bounded:
 5. Keep the verified local artifact-to-revision proof independent of any future public publishing workflow.
 
 StoryBuilder owns canonical narrative destinations and visitor continuity. SingularitySFX proposes a distinct Signal Foundry destination; it is not assumed to be a room inside Creator Exchange. Canonical destination/place, route, scene/beat, map placement, and return-passage IDs remain StoryBuilder decisions. Consume assigned canonical IDs; do not mint parallel narrative canon. See [StoryBuilder issue #21](https://github.com/TrentBest/StoryBuilder/issues/21) and the [SingularitySFX Repository Experience Brief](STORYBUILDER_EXPERIENCE_BRIEF.md).
+
+## Hermit's first-principles teaching handoff
+
+Hermit's teaching workflow now consumes a machine-readable report from the CreatorNetwork integration proof:
+
+- The report is emitted only after this integration test has rendered the WAV, committed the immutable CreatorNetwork project revision, replayed the same commit, and independently downloaded and byte-verified the stored asset.
+- The report records the exact SFX source object ID, deterministic input descriptor and digest, ordered processing stages, WAV metadata and digest, CreatorNetwork project/revision identity, replay status, and independent read-back digest. It deliberately contains no media bytes, credentials, or public URL.
+- Hermit validates the report and turns it into its existing immutable production journal and unpublished creator draft. The consuming workflow checks out this exact SFX source revision: `60ee8490294638ee2ebbdf1e2bc25bb1442ea85217800234c9f691a08465a75a`.
+- See [Hermit's evidence adapter](https://github.com/TrentBest/TheSingularityWorkshop.Hermit/blob/development/src/hermit-sfx-first-principles-lesson.js), [cross-repository workflow](https://github.com/TrentBest/TheSingularityWorkshop.Hermit/blob/development/.github/workflows/creatornetwork-local-publication.yml), and [Hermit #13](https://github.com/TrentBest/TheSingularityWorkshop.Hermit/issues/13).
+
+This handoff is a reproducible CI lesson, not a live audio capability in Hermit's browser or desktop host. SFX remains the sound-authoring authority; CreatorNetwork remains the project/media authority; Hermit narrates and preserves evidence. The lesson remains unpublished pending creator review, rights review, host authorization, and explicit publication approval.
