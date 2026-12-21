@@ -38,6 +38,44 @@ public sealed class RenderedSignal
     public double DurationSeconds => (double)FrameCount / SampleRateHz;
 
     public ReadOnlyMemory<float> Samples => _samples;
+
+    /// <summary>
+    /// Imports an already-decoded mono float32 signal from a host-owned capture pipeline.
+    /// The supplied samples are copied. This method does not decode native PCM, resample,
+    /// downmix, normalize, or infer source channels; callers must declare and apply those
+    /// policies before invoking the factory.
+    /// </summary>
+    /// <param name="sampleRateHz">Explicit sample rate for the supplied mono frames.</param>
+    /// <param name="samples">Already-decoded mono IEEE-754 float32 samples.</param>
+    /// <returns>A validated, immutable-by-copy mono signal.</returns>
+    public static RenderedSignal FromSamples(int sampleRateHz, ReadOnlyMemory<float> samples)
+    {
+        if (sampleRateHz is < SineToneRenderer.MinimumSampleRateHz or > SineToneRenderer.MaximumSampleRateHz)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(sampleRateHz),
+                sampleRateHz,
+                $"Sample rate must be between {SineToneRenderer.MinimumSampleRateHz} and {SineToneRenderer.MaximumSampleRateHz} Hz.");
+        }
+
+        if (samples.IsEmpty)
+            throw new ArgumentException("Imported signals must contain at least one sample frame.", nameof(samples));
+
+        var maximumFrameCount = checked(sampleRateHz * (int)SineToneRenderer.MaximumDurationSeconds);
+        if (samples.Length > maximumFrameCount)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(samples),
+                samples.Length,
+                $"Imported signals cannot exceed {SineToneRenderer.MaximumDurationSeconds} seconds.");
+        }
+
+        var snapshot = samples.ToArray();
+        if (snapshot.Any(sample => !float.IsFinite(sample)))
+            throw new ArgumentException("Imported signal samples must all be finite.", nameof(samples));
+
+        return new RenderedSignal(sampleRateHz, snapshot);
+    }
 }
 
 /// <summary>
