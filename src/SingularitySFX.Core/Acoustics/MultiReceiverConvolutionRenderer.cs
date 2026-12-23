@@ -27,12 +27,53 @@ public sealed class MultiChannelRenderedSignal
 {
     private readonly IReadOnlyList<RenderedChannel> _channels;
 
+    /// <summary>Imports already-rendered channels without modifying their samples.</summary>
+    public static MultiChannelRenderedSignal FromChannels(
+        int sampleRateHz,
+        IEnumerable<RenderedChannel> channels)
+    {
+        ArgumentNullException.ThrowIfNull(channels);
+        if (sampleRateHz is < 8_000 or > 192_000)
+            throw new ArgumentOutOfRangeException(nameof(sampleRateHz));
+
+        var snapshot = channels.ToArray();
+        if (snapshot.Length == 0 || snapshot.Any(channel => channel is null))
+            throw new ArgumentException("At least one non-null rendered channel is required.", nameof(channels));
+        if (snapshot.Any(channel =>
+                string.IsNullOrWhiteSpace(channel.MicrophoneId) ||
+                channel.ChannelIndex < 0 ||
+                channel.Signal is null))
+            throw new ArgumentException(
+                "Rendered channels require a microphone ID, non-negative channel index, and signal.",
+                nameof(channels));
+        if (snapshot.Any(channel => channel.Signal.SampleRateHz != sampleRateHz))
+            throw new ArgumentException("All rendered channels must use the declared sample rate.", nameof(channels));
+        if (snapshot.Select(channel => channel.ChannelIndex).Distinct().Count() != snapshot.Length ||
+            snapshot.Select(channel => channel.MicrophoneId).Distinct(StringComparer.Ordinal).Count() != snapshot.Length)
+            throw new ArgumentException("Rendered microphone IDs and channel indices must be unique.", nameof(channels));
+        if (snapshot.Any(channel => channel.Signal.FrameCount != snapshot[0].Signal.FrameCount))
+            throw new ArgumentException("All rendered channels must have identical frame alignment.", nameof(channels));
+
+        return new MultiChannelRenderedSignal(sampleRateHz, snapshot);
+    }
+
     internal MultiChannelRenderedSignal(int sampleRateHz, IEnumerable<RenderedChannel> channels)
     {
+        ArgumentNullException.ThrowIfNull(channels);
+        if (sampleRateHz is < 8_000 or > 192_000)
+            throw new ArgumentOutOfRangeException(nameof(sampleRateHz));
         SampleRateHz = sampleRateHz;
-        var snapshot = channels.OrderBy(channel => channel.ChannelIndex).ToArray();
-        if (snapshot.Length == 0)
-            throw new ArgumentException("At least one rendered channel is required.", nameof(channels));
+        var snapshot = channels.ToArray();
+        if (snapshot.Length == 0 || snapshot.Any(channel => channel is null))
+            throw new ArgumentException("At least one non-null rendered channel is required.", nameof(channels));
+        if (snapshot.Any(channel =>
+                string.IsNullOrWhiteSpace(channel.MicrophoneId) ||
+                channel.ChannelIndex < 0 ||
+                channel.Signal is null))
+            throw new ArgumentException(
+                "Rendered channels require a microphone ID, non-negative channel index, and signal.",
+                nameof(channels));
+        snapshot = snapshot.OrderBy(channel => channel.ChannelIndex).ToArray();
         if (snapshot.Any(channel => channel.Signal.SampleRateHz != sampleRateHz))
             throw new ArgumentException("All rendered channels must use the declared sample rate.", nameof(channels));
         if (snapshot.Select(channel => channel.ChannelIndex).Distinct().Count() != snapshot.Length ||
