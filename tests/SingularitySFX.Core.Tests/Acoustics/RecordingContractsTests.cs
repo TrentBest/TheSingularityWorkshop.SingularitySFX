@@ -1,4 +1,5 @@
 using SingularitySFX.Core.Acoustics;
+using SingularitySFX.Core.Synthesis;
 using Xunit;
 
 namespace SingularitySFX.Core.Tests.Acoustics;
@@ -30,6 +31,83 @@ public sealed class RecordingContractsTests
             new("mic.right", "Synthetic omni", "omnidirectional",
                 new AcousticPosition(1, 1.5, 2), new AcousticPosition(0, 0, 1), 1)
         ]);
+
+    [Fact]
+    public void MultiChannelRenderedSignal_FromChannelsOrdersAndSnapshotsInput()
+    {
+        var left = RenderedSignal.FromSamples(48_000, new[] { 0.1f, 0.2f });
+        var right = RenderedSignal.FromSamples(48_000, new[] { -0.1f, -0.2f });
+        var supplied = new List<RenderedChannel>
+        {
+            new("mic.right", 1, right),
+            new("mic.left", 0, left)
+        };
+
+        var imported = MultiChannelRenderedSignal.FromChannels(48_000, supplied);
+        supplied.Clear();
+
+        Assert.Equal(new[] { 0, 1 }, imported.Channels.Select(channel => channel.ChannelIndex));
+        Assert.Equal(new[] { "mic.left", "mic.right" }, imported.Channels.Select(channel => channel.MicrophoneId));
+        Assert.Equal(new[] { 0.1f, 0.2f }, imported.Channels[0].Signal.Samples.ToArray());
+        Assert.Equal(new[] { -0.1f, -0.2f }, imported.Channels[1].Signal.Samples.ToArray());
+        Assert.Equal(48_000, imported.SampleRateHz);
+        Assert.Equal(2, imported.FrameCount);
+    }
+
+    [Fact]
+    public void MultiChannelRenderedSignal_FromChannelsRejectsEmptyAndNullInputs()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            MultiChannelRenderedSignal.FromChannels(48_000, Array.Empty<RenderedChannel>()));
+        Assert.Throws<ArgumentException>(() =>
+            MultiChannelRenderedSignal.FromChannels(48_000, new RenderedChannel[] { null! }));
+        Assert.Throws<ArgumentNullException>(() =>
+            MultiChannelRenderedSignal.FromChannels(48_000, null!));
+    }
+
+    [Fact]
+    public void MultiChannelRenderedSignal_FromChannelsRejectsDuplicateIdentityAndInvalidIndices()
+    {
+        var signal = RenderedSignal.FromSamples(48_000, new[] { 0.1f });
+        Assert.Throws<ArgumentException>(() => MultiChannelRenderedSignal.FromChannels(48_000,
+        [
+            new RenderedChannel("mic.a", 0, signal),
+            new RenderedChannel("mic.a", 1, signal)
+        ]));
+        Assert.Throws<ArgumentException>(() => MultiChannelRenderedSignal.FromChannels(48_000,
+        [
+            new RenderedChannel("mic.a", 0, signal),
+            new RenderedChannel("mic.b", 0, signal)
+        ]));
+        Assert.Throws<ArgumentException>(() => MultiChannelRenderedSignal.FromChannels(48_000,
+        [
+            new RenderedChannel("mic.a", -1, signal)
+        ]));
+        Assert.Throws<ArgumentException>(() => MultiChannelRenderedSignal.FromChannels(48_000,
+        [
+            new RenderedChannel(" ", 0, signal)
+        ]));
+    }
+
+    [Fact]
+    public void MultiChannelRenderedSignal_FromChannelsRejectsRateAndFrameMismatch()
+    {
+        var shortSignal = RenderedSignal.FromSamples(48_000, new[] { 0.1f });
+        var longSignal = RenderedSignal.FromSamples(48_000, new[] { 0.1f, 0.2f });
+        var otherRate = RenderedSignal.FromSamples(44_100, new[] { 0.1f });
+
+        Assert.Throws<ArgumentException>(() => MultiChannelRenderedSignal.FromChannels(48_000,
+        [
+            new RenderedChannel("mic.a", 0, otherRate)
+        ]));
+        Assert.Throws<ArgumentException>(() => MultiChannelRenderedSignal.FromChannels(48_000,
+        [
+            new RenderedChannel("mic.a", 0, shortSignal),
+            new RenderedChannel("mic.b", 1, longSignal)
+        ]));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            MultiChannelRenderedSignal.FromChannels(7_999, [new RenderedChannel("mic.a", 0, shortSignal)]));
+    }
 
     [Fact]
     public void MeasuredVenue_RequiresMeasurementEvidence()
